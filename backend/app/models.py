@@ -77,6 +77,7 @@ class Probe(Base):
     name: Mapped[str] = mapped_column(String(60), unique=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     version: Mapped[str | None] = mapped_column(String(20))
+    build: Mapped[str | None] = mapped_column(String(40))  # git commit of the probe image
     last_ip: Mapped[str | None] = mapped_column(String(64))
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     online_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

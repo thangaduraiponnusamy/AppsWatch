@@ -564,6 +564,25 @@ def _short(digest: str) -> str:
     return digest[:19]
 
 
+async def image_revision(target: str) -> str | None:
+    """Git commit an image was built from (its OCI revision label); None when the image does not say."""
+    registry, repo, tag = image_ref(target)
+    headers = {"Accept": MANIFESTS}
+    async with http_client(None, timeout=15, follow_redirects=True) as client:
+        reg = _Registry(client, registry, repo, "", "", None)
+        manifest = (await reg.get(f"manifests/{tag or 'latest'}", "GET", headers)).json()
+        if "manifests" in manifest:  # multi-platform index; attestation entries have os "unknown"
+            entry = next((x for x in manifest["manifests"] if (x.get("platform") or {}).get("os") == "linux"), None)
+            if entry is None:
+                return None
+            manifest = (await reg.get(f"manifests/{entry['digest']}", "GET", headers)).json()
+        digest = (manifest.get("config") or {}).get("digest")
+        if not digest:
+            return None
+        config = (await reg.get(f"blobs/{digest}")).json()
+    return ((config.get("config") or {}).get("Labels") or {}).get("org.opencontainers.image.revision") or None
+
+
 async def check_image(m: Monitor, policy: TargetPolicy | None = None) -> CheckResult:
     """Newest version tag of an image (or the digest of a tag like latest). Value changes = new version."""
     start = time.perf_counter()

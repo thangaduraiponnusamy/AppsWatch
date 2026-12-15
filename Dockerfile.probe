@@ -25,4 +25,8 @@ RUN groupadd --system --gid 10001 probe \
     && useradd --system --uid 10001 --gid 10001 --no-create-home probe
 USER 10001:10001
 
+# Git commit of this image; the server compares it with the newest image
+ARG BUILD_REVISION=""
+ENV BUILD_REVISION=$BUILD_REVISION
+
 CMD ["python", "-m", "probe"]

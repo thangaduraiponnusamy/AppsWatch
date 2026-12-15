@@ -1,6 +1,7 @@
 import asyncio
 import ipaddress
 import logging
+import os
 import statistics
 from datetime import timedelta
 
@@ -9,7 +10,7 @@ import httpx
 from sqlalchemy import delete, select
 
 from . import actions, backup, expiry, notifier, otel, tenancy, vms
-from .checks import CheckResult, TargetPolicy, run_check, tag_pattern, version_key
+from .checks import CheckResult, TargetPolicy, image_revision, run_check, tag_pattern, version_key
 from .config import get_setting, retention_days
 from .models import (AlertEvent, AuditEvent, Heartbeat, Incident, IncidentAck, LoginEvent, MaintenanceWindow, Monitor,
                      NotificationChannel, Probe, Project, User, aware, utcnow)
@@ -21,6 +22,9 @@ TICK_SEC = 5
 JOBS_EVERY = timedelta(minutes=10)
 EXPIRY_EVERY = timedelta(hours=12)
 PROBE_OFFLINE = timedelta(seconds=90)  # probes sync every 10 s
+PROBE_IMAGE = os.environ.get("PROBE_IMAGE", "ghcr.io/thangaduraiponnusamy/appswatch-probe:latest")
+PROBE_IMAGE_EVERY = timedelta(hours=1)
+LATEST_PROBE: dict[str, str | None] = {"build": None}  # commit of the newest probe image; None = unknown
 
 
 def target_policy() -> TargetPolicy:
@@ -340,6 +344,7 @@ class Scheduler:
         self._task: asyncio.Task | None = None
         self._last_prune = utcnow() - timedelta(days=1)
         self._last_jobs = utcnow() - timedelta(days=1)
+        self._last_probe_image = utcnow() - timedelta(days=1)
         self._jobs: asyncio.Task | None = None
         self._probes: asyncio.Task | None = None
         self._vms: asyncio.Task | None = None
@@ -404,6 +409,18 @@ class Scheduler:
                     await check_expiry(tenant, client, domains)
                 except Exception:
                     log.exception("Expiry check failed for tenant %s", tenant)
+        await self.refresh_probe_image()
+
+    async def refresh_probe_image(self) -> None:
+        """Look up the newest probe image once an hour; an unreachable registry just leaves it unknown."""
+        now = utcnow()
+        if now - self._last_probe_image < PROBE_IMAGE_EVERY:
+            return
+        self._last_probe_image = now
+        try:
+            LATEST_PROBE["build"] = await image_revision(PROBE_IMAGE)
+        except Exception as exc:
+            log.warning("Could not check the probe image: %s", exc)
 
     def _dispatch(self) -> None:
         now = utcnow()

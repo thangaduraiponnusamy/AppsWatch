@@ -97,6 +97,8 @@ export interface Probe {
   name: string;
   online: boolean;
   version: string | null;
+  build?: string | null;
+  update_available?: boolean;
   last_ip: string | null;
   last_seen_at: string | null;
   online_since: string | null;

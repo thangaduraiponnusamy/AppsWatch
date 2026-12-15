@@ -123,6 +123,46 @@ def test_rename_probe(client, su):
     assert client.put(f"/api/probes/{a['id']}", json={"name": "y"}).status_code in (401, 403)
 
 
+def test_probe_update_available_when_newer_image_released(client, su):
+    p = make_probe(client, su, "home-f")
+
+    def report(build):
+        body = {"version": "test", "build": build, "results": []}
+        assert client.post("/api/probe/sync", json=body, headers={"Authorization": f"Bearer {p['token']}"}).status_code == 200
+        return {x["name"]: x for x in client.get("/api/probes", headers=su).json()}["home-f"]
+
+    try:
+        scheduler.LATEST_PROBE["build"] = None
+        assert report("aaaa")["update_available"] is False  # registry unknown
+        scheduler.LATEST_PROBE["build"] = "bbbb"
+        got = report("aaaa")
+        assert got["update_available"] is True and got["build"] == "aaaa"
+        assert report("bbbb")["update_available"] is False
+        assert report("")["update_available"] is False  # old probe without a build id
+        body = {"version": "test", "build": "not hex!", "results": []}
+        assert client.post("/api/probe/sync", json=body, headers={"Authorization": f"Bearer {p['token']}"}).status_code == 422
+    finally:
+        scheduler.LATEST_PROBE["build"] = None
+
+
+def test_image_revision_reads_label_of_linux_manifest(monkeypatch):
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path.endswith("/manifests/latest"):
+            return httpx.Response(200, json={"manifests": [
+                {"digest": "sha256:att", "platform": {"os": "unknown", "architecture": "unknown"}},
+                {"digest": "sha256:amd", "platform": {"os": "linux", "architecture": "amd64"}}]})
+        if path.endswith("/manifests/sha256:amd"):
+            return httpx.Response(200, json={"config": {"digest": "sha256:cfg"}})
+        if path.endswith("/blobs/sha256:cfg"):
+            return httpx.Response(200, json={"config": {"Labels": {"org.opencontainers.image.revision": "abc123"}}})
+        return httpx.Response(404)
+
+    monkeypatch.setattr(checks, "http_client", lambda policy, **kw: httpx.AsyncClient(
+        transport=httpx.MockTransport(handler), follow_redirects=True))
+    assert asyncio.run(checks.image_revision("registry.example.com/org/probe:latest")) == "abc123"
+
+
 def test_delete_probe_moves_monitors_back(client, su):
     p = make_probe(client, su, "home-c")
     m = make_monitor(client, su, name="cam", type="ping", target="192.168.1.20", probe_id=p["id"])
