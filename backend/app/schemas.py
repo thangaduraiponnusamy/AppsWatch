@@ -821,6 +821,8 @@ class ProbeOut(BaseModel):
     name: str
     online: bool
     version: str | None
+    build: str | None = None
+    update_available: bool = False  # a newer probe image was released
     last_ip: str | None = None
     last_seen_at: Utc | None
     online_since: Utc | None = None
@@ -851,4 +853,5 @@ class ProbeResult(BaseModel):
 
 class ProbeSyncIn(BaseModel):
     version: str = Field(default="", max_length=20)
+    build: str = Field(default="", max_length=40, pattern=r"^[0-9a-f]*$")
     results: list[ProbeResult] = Field(default_factory=list, max_length=500)

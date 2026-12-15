@@ -42,7 +42,8 @@ class Probe:
         batch = self.results[:]
         try:
             resp = await client.post(f"{self.server}/api/probe/sync",
-                                     json={"version": APP_VERSION, "results": [r[1] for r in batch]})
+                                     json={"version": APP_VERSION, "build": os.environ.get("BUILD_REVISION", ""),
+                                           "results": [r[1] for r in batch]})
         except httpx.HTTPError as exc:
             log.warning("Server not reachable: %s", exc)
             return

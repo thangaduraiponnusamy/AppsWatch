@@ -11,7 +11,7 @@ from . import tenancy
 from .auth import bearer, client_ip, get_db, require_admin, token_tenant
 from .checks import CheckResult
 from .models import Monitor, Probe, aware, utcnow
-from .scheduler import PROBE_OFFLINE, deliver, probe_alert, record_result
+from .scheduler import LATEST_PROBE, PROBE_OFFLINE, deliver, probe_alert, record_result
 from .schemas import ProbeCreated, ProbeIn, ProbeOut, ProbeSyncIn
 
 admin = APIRouter(prefix="/api/probes", dependencies=[Depends(require_admin)])
@@ -40,7 +40,10 @@ def is_online(p: Probe) -> bool:
 
 def _out(db: Session, p: Probe) -> ProbeOut:
     count = db.scalar(select(func.count()).select_from(Monitor).where(Monitor.probe_id == p.id)) or 0
-    return ProbeOut(id=p.id, name=p.name, online=is_online(p), version=p.version, last_ip=p.last_ip,
+    latest = LATEST_PROBE["build"]
+    return ProbeOut(id=p.id, name=p.name, online=is_online(p), version=p.version, build=p.build,
+                    update_available=bool(p.build and latest and p.build != latest),
+                    last_ip=p.last_ip,
                     last_seen_at=p.last_seen_at, online_since=p.online_since, created_at=p.created_at,
                     monitors=count)
 
@@ -129,6 +132,7 @@ async def sync(body: ProbeSyncIn, request: Request, authorization: str | None = 
         if not is_online(p) or p.online_since is None:
             p.online_since = utcnow()
         p.last_seen_at, p.version, p.offline_notified = utcnow(), body.version or None, False
+        p.build = body.build or None
         p.last_ip = client_ip(request) or None
         monitors = db.scalars(select(Monitor).where(Monitor.probe_id == p.id, Monitor.active.is_(True))).all()
         jobs = [{f: getattr(m, f) for f in JOB_FIELDS} for m in monitors]
