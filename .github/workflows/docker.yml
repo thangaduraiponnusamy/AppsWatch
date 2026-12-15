@@ -1,5 +1,6 @@
 # Pull request -> "check" job (compile and test, no image)
-# Push / v* tag -> "build" job (server and probe images to ghcr.io, amd64 + arm64)
+# Push -> "build" job, only for the images whose files changed (server, probe or both; amd64 + arm64)
+# v* tag and manual run -> both images
 name: Build
 
 on:
@@ -59,17 +60,30 @@ jobs:
           python -m playwright install --with-deps chromium
           python -m pytest e2e -q -p no:cacheprovider
 
-  # Push and v* tags: build the Docker images and publish them
-  build:
+  # Push and v* tags: which images need a build
+  changes:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.images.outputs.matrix }}
+      any: ${{ steps.images.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the commit before the push is needed for the file list
+
+      - id: images
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: bash .github/scripts/changed-images.sh
+
+  # Push and v* tags: build the Docker images and publish them
+  build:
+    needs: changes
+    if: github.event_name != 'pull_request' && needs.changes.outputs.any == 'true'
+    runs-on: ubuntu-latest
     strategy:
-      matrix:
-        include:
-          - image: "" # ghcr.io/<owner>/appswatch
-            file: Dockerfile
-          - image: "-probe" # ghcr.io/<owner>/appswatch-probe
-            file: Dockerfile.probe
+      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }} # image "" = ghcr.io/<owner>/appswatch, "-probe" = appswatch-probe
     steps:
       - uses: actions/checkout@v4
 
