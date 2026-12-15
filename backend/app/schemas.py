@@ -853,5 +853,5 @@ class ProbeResult(BaseModel):
 
 class ProbeSyncIn(BaseModel):
     version: str = Field(default="", max_length=20)
-    build: str = Field(default="", max_length=40, pattern=r"^[0-9a-f]*$")
+    build: str | None = Field(default=None, max_length=40, pattern=r"^[0-9a-f]*$")  # missing = image older than this field
     results: list[ProbeResult] = Field(default_factory=list, max_length=500)

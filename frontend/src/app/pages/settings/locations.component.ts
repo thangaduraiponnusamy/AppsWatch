@@ -81,6 +81,7 @@ const IMAGE = 'ghcr.io/thangaduraiponnusamy/appswatch-probe:latest';
               <td class="hide-sm">{{ p.last_seen_at ? (p.last_seen_at | date: 'MMM d, HH:mm:ss') : 'never' }}</td>
               <td class="hide-sm mono">{{ p.last_ip || '-' }}</td>
               <td class="hide-sm">{{ p.version || '-' }}
+                @if (p.build) { <span class="muted mono small" title="Image build">{{ p.build.slice(0, 7) }}</span> }
                 @if (outdated(p)) { <span class="pill degraded" [title]="p.update_available ? 'A newer image was released' : 'Latest is ' + serverVersion()">update available</span> }</td>
               <td class="row nowrap">
                 <button class="btn sm" (click)="startRename(p)">Rename</button>

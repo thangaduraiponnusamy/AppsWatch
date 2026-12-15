@@ -41,8 +41,10 @@ def is_online(p: Probe) -> bool:
 def _out(db: Session, p: Probe) -> ProbeOut:
     count = db.scalar(select(func.count()).select_from(Monitor).where(Monitor.probe_id == p.id)) or 0
     latest = LATEST_PROBE["build"]
-    return ProbeOut(id=p.id, name=p.name, online=is_online(p), version=p.version, build=p.build,
-                    update_available=bool(p.build and latest and p.build != latest),
+    # build None: the probe sent none (older image); "": started from source, so no image to compare
+    behind = bool(latest and p.last_seen_at and (p.build is None or p.build not in ("", latest)))
+    return ProbeOut(id=p.id, name=p.name, online=is_online(p), version=p.version, build=p.build or None,
+                    update_available=behind,
                     last_ip=p.last_ip,
                     last_seen_at=p.last_seen_at, online_since=p.online_since, created_at=p.created_at,
                     monitors=count)
@@ -132,7 +134,7 @@ async def sync(body: ProbeSyncIn, request: Request, authorization: str | None = 
         if not is_online(p) or p.online_since is None:
             p.online_since = utcnow()
         p.last_seen_at, p.version, p.offline_notified = utcnow(), body.version or None, False
-        p.build = body.build or None
+        p.build = body.build
         p.last_ip = client_ip(request) or None
         monitors = db.scalars(select(Monitor).where(Monitor.probe_id == p.id, Monitor.active.is_(True))).all()
         jobs = [{f: getattr(m, f) for f in JOB_FIELDS} for m in monitors]
