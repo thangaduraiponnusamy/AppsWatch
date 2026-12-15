@@ -489,7 +489,7 @@ Metrics: `appswatch_monitor_up`, `appswatch_monitor_latency_ms`, `appswatch_moni
 - Full database copy:
 
 ```bash
-docker cp appswatch:/data/myappsuptime.db ./appswatch-backup.db
+docker cp appswatch:/data/appswatch.db ./appswatch-backup.db
 ```
 
 ## 12. API examples
