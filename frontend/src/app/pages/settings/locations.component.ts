@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, errorText } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -46,18 +46,6 @@ const IMAGE = 'ghcr.io/thangaduraiponnusamy/appswatch-probe:latest';
         </div>
       }
 
-      @if (hasOutdated()) {
-        <div class="s-box">
-          <p><b>A newer probe image is available.</b> On each outdated machine run:</p>
-          <div class="code-box mono" style="white-space: pre-wrap">{{ updateCmd }}
-            <span class="spacer"></span>
-            <button class="btn sm" title="Copy" (click)="copy(updateCmd)"><app-icon [name]="copied() === updateCmd ? 'check' : 'copy'" [size]="14" /></button>
-          </div>
-          @if (notice() && !created()) { <p class="muted small">{{ notice() }}</p> }
-          <p class="muted small">Then start it again with the same docker run command and token. Lost the token? Use "New token".</p>
-        </div>
-      }
-
       <table>
         <thead><tr><th>Location</th><th>Status</th><th>For</th><th>Monitors</th><th class="hide-sm">Last contact</th><th class="hide-sm">IP address</th><th class="hide-sm">Version</th><th></th></tr></thead>
         <tbody>
@@ -82,7 +70,7 @@ const IMAGE = 'ghcr.io/thangaduraiponnusamy/appswatch-probe:latest';
               <td class="hide-sm mono">{{ p.last_ip || '-' }}</td>
               <td class="hide-sm">{{ p.version || '-' }}
                 @if (p.build) { <span class="muted mono small" title="Image build">{{ p.build.slice(0, 7) }}</span> }
-                @if (outdated(p)) { <span class="pill degraded" [title]="p.update_available ? 'A newer image was released' : 'Latest is ' + serverVersion()">update available</span> }</td>
+                @if (outdated(p)) { <span class="pill degraded" [title]="p.update_available ? 'A newer image was released. Pull the latest image and start the probe again.' : 'Latest is ' + serverVersion()">update available</span> }</td>
               <td class="row nowrap">
                 <button class="btn sm" (click)="startRename(p)">Rename</button>
                 <button class="btn sm" (click)="newToken(p)">New token</button>
@@ -109,8 +97,6 @@ export class LocationSettingsComponent {
   renaming = signal<number | null>(null);
   newName = '';
   serverVersion = signal('');
-  readonly updateCmd = `docker pull ${IMAGE}\ndocker rm -f appswatch-probe`;
-  hasOutdated = computed(() => this.probes().some((p) => this.outdated(p)));
 
   constructor() {
     this.load();
