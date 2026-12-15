@@ -63,7 +63,17 @@ const IMAGE = 'ghcr.io/thangaduraiponnusamy/appswatch-probe:latest';
         <tbody>
           @for (p of probes(); track p.id) {
             <tr>
-              <td><b>{{ p.name }}</b></td>
+              <td>
+                @if (renaming() === p.id) {
+                  <form class="row" (ngSubmit)="saveName(p)">
+                    <input name="rename" [(ngModel)]="newName" maxlength="60" aria-label="Location name" />
+                    <button class="btn primary sm" [disabled]="!newName.trim()">Save</button>
+                    <button type="button" class="btn sm" (click)="renaming.set(null)">Cancel</button>
+                  </form>
+                } @else {
+                  <b>{{ p.name }}</b>
+                }
+              </td>
               <td><span [class]="'pill ' + (p.online ? 'up' : p.last_seen_at ? 'down' : 'pending')">
                 {{ p.online ? 'online' : p.last_seen_at ? 'offline' : 'waiting' }}</span></td>
               <td class="num" [title]="sinceTitle(p)">{{ since(p) }}</td>
@@ -73,6 +83,7 @@ const IMAGE = 'ghcr.io/thangaduraiponnusamy/appswatch-probe:latest';
               <td class="hide-sm">{{ p.version || '-' }}
                 @if (outdated(p)) { <span class="pill degraded" [title]="'Latest is ' + serverVersion()">update available</span> }</td>
               <td class="row nowrap">
+                <button class="btn sm" (click)="startRename(p)">Rename</button>
                 <button class="btn sm" (click)="newToken(p)">New token</button>
                 <button class="btn sm danger" (click)="remove(p)">Delete</button>
               </td>
@@ -94,6 +105,8 @@ export class LocationSettingsComponent {
   error = signal('');
   notice = signal('');
   name = '';
+  renaming = signal<number | null>(null);
+  newName = '';
   serverVersion = signal('');
   readonly updateCmd = `docker pull ${IMAGE}\ndocker rm -f appswatch-probe`;
   hasOutdated = computed(() => this.probes().some((p) => this.outdated(p)));
@@ -155,6 +168,26 @@ export class LocationSettingsComponent {
         this.notice.set('');
         this.created.set(p);
         this.load();
+      },
+      error: (e) => this.error.set(errorText(e)),
+    });
+  }
+
+  startRename(p: Probe): void {
+    this.error.set('');
+    this.newName = p.name;
+    this.renaming.set(p.id);
+  }
+
+  saveName(p: Probe): void {
+    const name = this.newName.trim();
+    if (name === p.name) { this.renaming.set(null); return; }
+    this.error.set('');
+    this.api.renameProbe(p.id, name).subscribe({
+      next: () => {
+        this.renaming.set(null);
+        this.load();
+        this.store.refresh();
       },
       error: (e) => this.error.set(errorText(e)),
     });

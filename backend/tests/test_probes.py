@@ -110,6 +110,19 @@ def test_probe_offline_alert_once(client, su, monkeypatch):
     assert client.get(f"/api/monitors/{m['id']}", headers=su).json()["status"] == "up"
 
 
+def test_rename_probe(client, su):
+    a = make_probe(client, su, "home-d")
+    make_probe(client, su, "home-e")
+    m = make_monitor(client, su, name="tv", type="ping", target="192.168.1.30", probe_id=a["id"])
+    r = client.put(f"/api/probes/{a['id']}", json={"name": "Chennai-Office"}, headers=su)
+    assert r.status_code == 200 and r.json()["name"] == "Chennai-Office" and r.json()["monitors"] == 1
+    assert client.get(f"/api/monitors/{m['id']}", headers=su).json()["probe_id"] == a["id"]
+    assert sync(client, a["token"]).json()["name"] == "Chennai-Office"
+    assert client.put(f"/api/probes/{a['id']}", json={"name": "home-e"}, headers=su).status_code == 409
+    assert client.put("/api/probes/9999", json={"name": "x"}, headers=su).status_code == 404
+    assert client.put(f"/api/probes/{a['id']}", json={"name": "y"}).status_code in (401, 403)
+
+
 def test_delete_probe_moves_monitors_back(client, su):
     p = make_probe(client, su, "home-c")
     m = make_monitor(client, su, name="cam", type="ping", target="192.168.1.20", probe_id=p["id"])
