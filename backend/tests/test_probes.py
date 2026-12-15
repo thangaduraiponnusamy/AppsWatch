@@ -127,18 +127,22 @@ def test_probe_update_available_when_newer_image_released(client, su):
     p = make_probe(client, su, "home-f")
 
     def report(build):
-        body = {"version": "test", "build": build, "results": []}
+        body = {"version": "test", "results": []}
+        if build is not None:
+            body["build"] = build
         assert client.post("/api/probe/sync", json=body, headers={"Authorization": f"Bearer {p['token']}"}).status_code == 200
         return {x["name"]: x for x in client.get("/api/probes", headers=su).json()}["home-f"]
 
     try:
         scheduler.LATEST_PROBE["build"] = None
         assert report("aaaa")["update_available"] is False  # registry unknown
+        assert report(None)["update_available"] is False
         scheduler.LATEST_PROBE["build"] = "bbbb"
         got = report("aaaa")
         assert got["update_available"] is True and got["build"] == "aaaa"
         assert report("bbbb")["update_available"] is False
-        assert report("")["update_available"] is False  # old probe without a build id
+        assert report("")["update_available"] is False  # started from source
+        assert report(None)["update_available"] is True  # image older than the build id
         body = {"version": "test", "build": "not hex!", "results": []}
         assert client.post("/api/probe/sync", json=body, headers={"Authorization": f"Bearer {p['token']}"}).status_code == 422
     finally:
