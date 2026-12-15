@@ -13,7 +13,7 @@ LABEL org.opencontainers.image.title="AppsWatch"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATABASE_URL=sqlite:////data/myappsuptime.db \
+    DATABASE_URL=sqlite:////data/appswatch.db \
     STATIC_DIR=/app/static \
     FORWARDED_ALLOW_IPS=127.0.0.1,172.16.0.0/12
 

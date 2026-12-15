@@ -266,6 +266,8 @@ One Auth0 application for all tenants, set by the super admin. User name and pas
 
 To add a migration for a new feature: append a step with the next number. Never change a released step.
 
+**Coming from MyAppsUptime:** stop the app and rename `myappsuptime.db` to `appswatch.db` in the data folder. The `tenants/` and `backups/` folders stay as they are.
+
 **Database backup**
 
 - Daily, on by default. Kept 7 days (Settings > General > Server).
@@ -371,7 +373,7 @@ Both images are built for amd64 and arm64, with the same tags. `DB_PASSWORD` wor
 | `APP_URL` | empty | App address for alert buttons and links, if not set in Settings > General |
 | `TZ` | `UTC` | Time zone for alerts (for example `Asia/Kolkata`), if not set in Settings > General |
 | `SESSION_DAYS` | `7` | How long a sign-in lasts |
-| `DATABASE_URL` | `sqlite:////data/myappsuptime.db` | SQLAlchemy database URL |
+| `DATABASE_URL` | `sqlite:////data/appswatch.db` | SQLAlchemy database URL |
 | `TENANT_DATA_DIR` | `tenants/` next to the main DB | Where tenant database files live |
 | `BACKUP_DIR` | `backups/` next to the main DB | Where daily backups are saved |
 | `CORS_ORIGINS` | `http://localhost:4200` | Only for local dev |
@@ -406,8 +408,8 @@ Open http://127.0.0.1:8000. Stop with `Ctrl+C`.
 |---|---|
 | Rebuild UI after frontend changes | `cd ../frontend && NG_CLI_ANALYTICS=false npx ng build` (then restart the app) |
 | API docs | http://127.0.0.1:8000/docs |
-| Local data file | `backend/myappsuptime.db` |
-| Start fresh | Stop the app, delete `backend/myappsuptime.db`, start again |
+| Local data file | `backend/appswatch.db` |
+| Start fresh | Stop the app, delete `backend/appswatch.db`, start again |
 | "Port 8000 already in use" | Another copy is running. Stop it, or use `--port 8001` |
 | Run backend tests | `.venv/Scripts/python.exe -m pip install -r requirements-dev.txt && .venv/Scripts/python.exe -m pytest -q` |
 | Run browser tests (UI built first) | From the repo root: `pip install -r e2e/requirements.txt && python -m playwright install chromium && python -m pytest e2e -q` |
