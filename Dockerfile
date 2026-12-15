@@ -9,7 +9,7 @@ RUN NG_CLI_ANALYTICS=false npx ng build --configuration production
 # ---------- Stage 2: Python API + UI in one image ----------
 FROM python:3.12-slim
 
-LABEL org.opencontainers.image.title="MyAppsUptime"
+LABEL org.opencontainers.image.title="AppsWatch"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -27,7 +27,7 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/app ./app
-COPY --from=ui /ui/dist/myappsuptime-ui/browser ./static
+COPY --from=ui /ui/dist/appswatch-ui/browser ./static
 
 # Runs as non-root; only /data (and /tmp) need to be writable, so the root file system can be read-only
 RUN groupadd --system --gid 10001 appuser \

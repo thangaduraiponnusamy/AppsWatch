@@ -287,7 +287,7 @@ export class MonitorDetailComponent {
     this.api.general().subscribe({ next: (g) => g.app_url && this.appUrl.set(g.app_url.replace(/\/+$/, '')), error: () => {} });
     effect(() => {
       const name = this.monitor()?.name;
-      if (name) title.setTitle(`${name} - MyAppsUptime`);
+      if (name) title.setTitle(`${name} - AppsWatch`);
     });
     const tick = toObservable(this.auth.refreshMs).pipe(switchMap((ms) => merge(timer(0, ms), this.reload)));
     const range = computed(() => rangeQuery(this.hours(), this.custom()));

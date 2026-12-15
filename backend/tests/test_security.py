@@ -177,7 +177,7 @@ def test_failed_logins_page_alerts_and_unlock(client, su, mails):
         client.post("/api/auth/login", json={"username": "guarduser", "password": "bad-bad-bad"})
     mine = [s for to, s, _ in mails if "guarduser" in s]
     # Lock email at the 3rd, the 5-in-an-hour email is held back (one per hour per account)
-    assert mine == ["MyAppsUptime security: account guarduser locked"] and mails[0][0] == ["root@example.com"]
+    assert mine == ["AppsWatch security: account guarduser locked"] and mails[0][0] == ["root@example.com"]
     assert not [m for m in mails if "boss@example.com" in m[0]]  # super admins only, not the tenant admin
     assert "bad-bad-bad" not in str(mails)
 

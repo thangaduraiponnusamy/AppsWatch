@@ -146,7 +146,7 @@ print("SPLIT-OK")
 
 
 def test_old_install_moves_to_default_tenant():
-    data = Path(tempfile.mkdtemp(prefix="mau-split-"))
+    data = Path(tempfile.mkdtemp(prefix="aw-split-"))
     env = {**os.environ, "DATABASE_URL": f"sqlite:///{(data / 'main.db').as_posix()}", "BACKUP_DIR": str(data / "b")}
     out = subprocess.run([sys.executable, "-c", SPLIT], cwd=BACKEND, env=env, capture_output=True, text=True, timeout=120)
     assert "SPLIT-OK" in out.stdout, out.stderr[-3000:]

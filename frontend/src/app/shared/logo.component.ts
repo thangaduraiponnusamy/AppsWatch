@@ -6,7 +6,7 @@ let nextId = 0;
   selector: 'app-logo',
   standalone: true,
   template: `
-    <svg class="logo-mark" [attr.width]="size()" [attr.height]="size()" viewBox="0 0 64 64" role="img" aria-label="MyAppsUptime">
+    <svg class="logo-mark" [attr.width]="size()" [attr.height]="size()" viewBox="0 0 64 64" role="img" aria-label="AppsWatch">
       <defs>
         <linearGradient [attr.id]="gid" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
           <stop offset="0" stop-color="#007993" />
@@ -21,7 +21,7 @@ let nextId = 0;
     </svg>
     @if (wordmark()) {
       <span class="wordmark">
-        <span class="name"><span class="my">My</span><span class="apps">Apps</span><span class="uptime">Uptime</span></span>
+        <span class="name"><span class="apps">Apps</span><span class="watch">Watch</span></span>
         @if (tagline()) { <span class="tagline">Your watcher</span> }
       </span>
     }
@@ -33,5 +33,5 @@ export class LogoComponent {
   wordmark = input(true);
   tagline = input(true);
   // Unique gradient id so several logos can render on one page
-  readonly gid = `mau-grad-${nextId++}`;
+  readonly gid = `aw-grad-${nextId++}`;
 }

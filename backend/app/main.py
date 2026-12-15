@@ -59,7 +59,7 @@ async def lifespan(_: FastAPI):
     await scheduler.stop()
 
 
-app = FastAPI(title="MyAppsUptime", version=APP_VERSION, lifespan=lifespan)
+app = FastAPI(title="AppsWatch", version=APP_VERSION, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

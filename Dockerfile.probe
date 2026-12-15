@@ -1,7 +1,7 @@
-# MyAppsUptime Probe: small image without the UI and database
+# AppsWatch Probe: small image without the UI and database
 FROM python:3.12-slim
 
-LABEL org.opencontainers.image.title="MyAppsUptime Probe"
+LABEL org.opencontainers.image.title="AppsWatch Probe"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

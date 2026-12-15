@@ -1,5 +1,5 @@
-// MyAppsUptime service worker: offline app shell and push notifications. /api/* is never cached.
-const CACHE = 'mau-shell-v3';
+// AppsWatch service worker: offline app shell and push notifications. /api/* is never cached.
+const CACHE = 'aw-shell-v3';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -43,7 +43,7 @@ self.addEventListener('push', (event) => {
     try { data = { body: event.data.text() }; } catch (e2) { data = {}; }
   }
   if (!data || typeof data !== 'object') data = { body: String(data || '') };
-  const title = String(data.title || 'MyAppsUptime');
+  const title = String(data.title || 'AppsWatch');
   const options = {
     body: String(data.body || ''),
     icon: '/icon-192.png',
