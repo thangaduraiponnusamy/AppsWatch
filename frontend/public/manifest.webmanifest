@@ -1,6 +1,6 @@
 {
-  "name": "MyAppsUptime",
-  "short_name": "MyAppsUptime",
+  "name": "AppsWatch",
+  "short_name": "AppsWatch",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

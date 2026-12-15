@@ -805,7 +805,7 @@ class DatabaseInfo(BaseModel):
 
 
 class ExportData(BaseModel):
-    app: str = "myappsuptime"
+    app: str = "appswatch"
     version: int = 2
     monitors: list[MonitorExport]
     channels: list[ChannelIn]

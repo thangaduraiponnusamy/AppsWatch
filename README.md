@@ -1,6 +1,6 @@
-<img src="branding/logo-full.svg" alt="MyAppsUptime" width="420" />
+<img src="branding/logo-full.svg" alt="AppsWatch" width="352" />
 
-# MyAppsUptime
+# AppsWatch
 
 Self-hosted uptime and SLA monitoring for your apps.
 Python (FastAPI) backend + Angular frontend, shipped as **one Docker image**.
@@ -26,9 +26,9 @@ Python (FastAPI) backend + Angular frontend, shipped as **one Docker image**.
 |---|---|
 | ![Settings > Tenants](preview/ui-tenants.png) | ![Tenant opened by the super admin](preview/ui-tenant-open.png) |
 
-## Why MyAppsUptime (vs Uptime Kuma)
+## Why AppsWatch (vs Uptime Kuma)
 
-| Feature | Uptime Kuma | MyAppsUptime |
+| Feature | Uptime Kuma | AppsWatch |
 |---|---|---|
 | HTTP, keyword, TCP, ping, DNS, push | Yes | Yes |
 | JSON assertion (`data.status == ok`) | Yes | Yes |
@@ -69,7 +69,7 @@ docker compose up -d --build
 
 Open http://localhost:8000
 
-Data is stored in the `myappsuptime-data` Docker volume.
+Data is stored in the `appswatch-data` Docker volume.
 
 ## First sign-in
 
@@ -233,14 +233,14 @@ cd backend
 python -m app.reset_password admin2 'NewPassword123'
 ```
 
-In Docker: `docker exec -it myappsuptime python -m app.reset_password admin2 'NewPassword123'`
+In Docker: `docker exec -it appswatch python -m app.reset_password admin2 'NewPassword123'`
 
 **Single sign-on (Auth0)**
 
 One Auth0 application for all tenants, set by the super admin. User name and password sign-in keeps working.
 
 1. In Auth0, create a Regular Web Application.
-2. In MyAppsUptime (admin2 tenant), open Settings > Sign-in (Auth0). Copy the Allowed Callback URLs, Allowed Logout URLs and Allowed Web Origins shown there into the Auth0 application.
+2. In AppsWatch (admin2 tenant), open Settings > Sign-in (Auth0). Copy the Allowed Callback URLs, Allowed Logout URLs and Allowed Web Origins shown there into the Auth0 application.
 3. Enter the Auth0 domain, client ID and client secret, tick "Turn on sign-in with Auth0" and save. Optional: a connection (to skip the Auth0 chooser) and the button text.
 4. The Auth0 button shows on the normal sign-in page (`/login`).
 
@@ -283,8 +283,8 @@ To add a migration for a new feature: append a step with the next number. Never 
 ### Without compose
 
 ```bash
-docker build -t myappsuptime:latest .
-docker run -d --name myappsuptime -p 8000:8000 -v myappsuptime-data:/data myappsuptime:latest
+docker build -t appswatch:latest .
+docker run -d --name appswatch -p 8000:8000 -v appswatch-data:/data appswatch:latest
 ```
 
 ### Ready-made image
@@ -301,13 +301,13 @@ Every push to `main`, `develop`, `release/*`, `feature/*` and every `v*` tag bui
 | git tag `v17` | `v17` |
 
 ```bash
-docker run -d --name myappsuptime -p 8000:8000 -v myappsuptime-data:/data ghcr.io/thangaduraiponnusamy/myappsuptime:latest
+docker run -d --name appswatch -p 8000:8000 -v appswatch-data:/data ghcr.io/thangaduraiponnusamy/appswatch:latest
 ```
 
 Production (one command; generate values with `openssl rand -base64 32` and keep them in a password manager):
 
 ```bash
-docker run -d --name myappsuptime --restart unless-stopped -p 127.0.0.1:8000:8000 -e APP_ENV=production -e APP_URL=https://uptime.example.com -e DB_PASSWORD='<16+ chars>' -e SECRET_KEY='<32+ chars>' -v myappsuptime-data:/data ghcr.io/thangaduraiponnusamy/myappsuptime:latest
+docker run -d --name appswatch --restart unless-stopped -p 127.0.0.1:8000:8000 -e APP_ENV=production -e APP_URL=https://uptime.example.com -e DB_PASSWORD='<16+ chars>' -e SECRET_KEY='<32+ chars>' -v appswatch-data:/data ghcr.io/thangaduraiponnusamy/appswatch:latest
 ```
 
 Start the line with a space so bash does not save it in history. Safer: `--env-file` (see [docs/USAGE.md](docs/USAGE.md#production-setup)).
@@ -317,25 +317,25 @@ Start the line with a space so bash does not save it in history. Safer: `--env-f
 To monitor containers on the same host, the app needs the Docker socket. Mounts cannot be added to a running container, so remove and run it again with two extra options **before** the image name:
 
 ```bash
-docker rm -f myappsuptime
-docker run -d --name myappsuptime --restart unless-stopped \
+docker rm -f appswatch
+docker run -d --name appswatch --restart unless-stopped \
   -p 127.0.0.1:8000:8000 \
   -e APP_ENV=production -e APP_URL=https://uptime.example.com \
   -e DB_PASSWORD='<same as before>' -e SECRET_KEY='<same as before>' \
-  -v myappsuptime-data:/data \
+  -v appswatch-data:/data \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   --group-add $(stat -c %g /var/run/docker.sock) \
-  ghcr.io/thangaduraiponnusamy/myappsuptime:latest
+  ghcr.io/thangaduraiponnusamy/appswatch:latest
 ```
 
-- Keep the same `DB_PASSWORD`, `SECRET_KEY` and data volume, or existing data cannot be read. To see the current values: `docker inspect myappsuptime --format '{{range .Config.Env}}{{println .}}{{end}}'`
+- Keep the same `DB_PASSWORD`, `SECRET_KEY` and data volume, or existing data cannot be read. To see the current values: `docker inspect appswatch --format '{{range .Config.Env}}{{println .}}{{end}}'`
 - `--group-add` is needed because the app runs as user 10001, and the socket belongs to the `docker` group.
 
 Check it:
 
 ```bash
-docker inspect myappsuptime --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
-docker exec myappsuptime ls -l /var/run/docker.sock
+docker inspect appswatch --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
+docker exec appswatch ls -l /var/run/docker.sock
 ```
 
 The first command must list `/var/run/docker.sock -> /var/run/docker.sock`. Then click **Check now** on the monitor.
@@ -353,8 +353,8 @@ The socket gives full control of Docker, even with `:ro`. Add it only if you use
 ### Images
 | Image | What |
 |---|---|
-| `ghcr.io/thangaduraiponnusamy/myappsuptime` | Server (UI + API) |
-| `ghcr.io/thangaduraiponnusamy/myappsuptime-probe` | Probe for private locations. See [docs/USAGE.md](docs/USAGE.md#13-private-locations-probes) |
+| `ghcr.io/thangaduraiponnusamy/appswatch` | Server (UI + API) |
+| `ghcr.io/thangaduraiponnusamy/appswatch-probe` | Probe for private locations. See [docs/USAGE.md](docs/USAGE.md#13-private-locations-probes) |
 
 Both images are built for amd64 and arm64, with the same tags. `DB_PASSWORD` works only on amd64.
 
@@ -384,7 +384,7 @@ Runs the API and the built UI together on one port. Commands are for Git Bash on
 **First time only** (install backend and frontend dependencies, build the UI):
 
 ```bash
-cd MyAppsUptime/backend
+cd AppsWatch/backend
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 
@@ -396,8 +396,8 @@ NG_CLI_ANALYTICS=false npx ng build
 **Start the app:**
 
 ```bash
-cd MyAppsUptime/backend
-STATIC_DIR=../frontend/dist/myappsuptime-ui/browser .venv/Scripts/python.exe -m uvicorn app.main:app --port 8000
+cd AppsWatch/backend
+STATIC_DIR=../frontend/dist/appswatch-ui/browser .venv/Scripts/python.exe -m uvicorn app.main:app --port 8000
 ```
 
 Open http://127.0.0.1:8000. Stop with `Ctrl+C`.

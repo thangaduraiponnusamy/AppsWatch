@@ -100,7 +100,7 @@ def notify_super(key: str, subject: str, lines: list[str]) -> None:
     app_url = notifier.server_url(general)
     body = "\n".join(lines + ["", f"Time: {_local(general, utcnow())}"]
                      + ([f"Details: {app_url}/settings/security"] if app_url else []))
-    deliver(smtp, emails, f"MyAppsUptime security: {subject}", body)
+    deliver(smtp, emails, f"AppsWatch security: {subject}", body)
 
 
 # ---------- failed sign-ins ----------
@@ -319,7 +319,7 @@ def new_place_email(slug: str, user: User, ip: str, device: str) -> None:
     exempt = lock_exempt(slug, user)
     what = "sign out all sessions" if exempt else "sign out all sessions and lock the account"
     lines = [f"Hello {user.name or user.username},", "",
-             f"Your MyAppsUptime account {user.username} was just used to sign in from a new device or address.", "",
+             f"Your AppsWatch account {user.username} was just used to sign in from a new device or address.", "",
              f"Time: {_local(general, utcnow())}", f"Device: {device or '-'}", f"IP address: {ip or '-'}", "",
              "If this was you, you can ignore this email.", ""]
     if app_url:
@@ -334,7 +334,7 @@ def new_place_email(slug: str, user: User, ip: str, device: str) -> None:
                   f"{app_url}/api/account/trust/{make_token(slug, user, ip)}"]
     elif ip:
         lines += ["", "Sign-ins from trusted networks get no such email. Your admin can add networks in Settings > Security."]
-    deliver(smtp, [user.email], "New sign-in to your MyAppsUptime account", "\n".join(lines))
+    deliver(smtp, [user.email], "New sign-in to your AppsWatch account", "\n".join(lines))
 
 
 def _invalid() -> HTMLResponse:
@@ -387,7 +387,7 @@ def not_me(token: str, request: Request):
         lines = [f"You clicked \"This wasn't me\" in a new sign-in email: {done}.",
                  "Change your password now." if exempt else "Ask your admin to unlock the account and set a new password.",
                  "", f"User name: {name} (team {tenancy.name(slug)})", f"Time: {_local(general, utcnow())}"]
-        deliver(smtp, [email], "MyAppsUptime security: your account was secured", "\n".join(lines))
+        deliver(smtp, [email], "AppsWatch security: your account was secured", "\n".join(lines))
     text = ("All sessions are signed out. Change your password now." if exempt else
             "All sessions are signed out and the account is locked. Ask your admin to unlock it "
             "and set a new password for you.")

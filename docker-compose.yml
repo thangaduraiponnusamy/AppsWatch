@@ -1,8 +1,8 @@
 services:
-  myappsuptime:
+  appswatch:
     build: .
-    image: myappsuptime:latest
-    container_name: myappsuptime
+    image: appswatch:latest
+    container_name: appswatch
     ports:
       - "8000:8000"
     environment:
@@ -10,7 +10,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-}
       SECRET_KEY: ${SECRET_KEY:-}
     volumes:
-      - myappsuptime-data:/data
+      - appswatch-data:/data
     read_only: true
     tmpfs:
       - /tmp
@@ -21,4 +21,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  myappsuptime-data:
+  appswatch-data:

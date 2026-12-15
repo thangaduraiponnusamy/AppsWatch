@@ -42,7 +42,7 @@ def mock_client(monkeypatch, handler):
 def test_teams_and_time(alert):
     assert alert.local_time == "2026-11-12 16:38:56 (Asia/Kolkata)"
     card = notifier.teams_payload(alert)["attachments"][0]["content"]
-    assert [x["title"] for x in card["actions"]] == ["View monitor", "Open MyAppsUptime"]
+    assert [x["title"] for x in card["actions"]] == ["View monitor", "Open AppsWatch"]
     bad = notifier.Alert(monitor="X", status="down", message="m", tz="Bad/Zone")
     assert bad.local_time.endswith("(UTC)") and bad.buttons() == []
 
@@ -63,7 +63,7 @@ def test_recipients_recorded(monkeypatch, alert):
 
 def test_email(alert):
     raw = notifier.build_email(alert, "from@x.com", ["to@x.com"]).as_string()
-    assert "cid:mau-logo" in raw and "16:38:56" in raw
+    assert "cid:aw-logo" in raw and "16:38:56" in raw
     html = notifier.build_email(alert, "from@x.com", ["to@x.com"]).get_body(("html",)).get_content()
     assert html.count("mso-padding-alt:9px 16px") == len(alert.buttons()) and "<!--[if" not in html
 

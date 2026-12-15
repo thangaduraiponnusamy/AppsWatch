@@ -654,7 +654,7 @@ def delete_channel(channel_id: int, db: Session = Depends(get_db)):
 async def test_channel(channel_id: int, db: Session = Depends(get_db)):
     channel = _get(db, NotificationChannel, channel_id)
     general, smtp = tenant_config(db, tenancy.tenant_of(db))
-    alert = notifier.Alert(monitor="Test monitor", status="up", message="This is a test alert from MyAppsUptime",
+    alert = notifier.Alert(monitor="Test monitor", status="up", message="This is a test alert from AppsWatch",
                            project="Test", target="https://example.com", **notifier.alert_context(general))
     errors = await notifier.send([channel], alert, smtp=smtp)
     if errors:
@@ -776,20 +776,20 @@ def metrics(db: Session = Depends(get_db), user: Principal = Depends(require_use
     monitors = db.scalars(query).all()
     uptimes = _uptime_by_monitor(db, utcnow() - timedelta(hours=24), ids)
     lines = [
-        "# TYPE myappsuptime_monitor_up gauge",
-        "# TYPE myappsuptime_monitor_latency_ms gauge",
-        "# TYPE myappsuptime_monitor_uptime_24h gauge",
-        "# TYPE myappsuptime_ssl_days_left gauge",
+        "# TYPE appswatch_monitor_up gauge",
+        "# TYPE appswatch_monitor_latency_ms gauge",
+        "# TYPE appswatch_monitor_uptime_24h gauge",
+        "# TYPE appswatch_ssl_days_left gauge",
     ]
     for m in monitors:
         labels = f'id="{m.id}",name="{_label(m.name)}",type="{m.type}"'
-        lines.append(f"myappsuptime_monitor_up{{{labels}}} {1 if m.status in ('up', 'degraded') else 0}")
+        lines.append(f"appswatch_monitor_up{{{labels}}} {1 if m.status in ('up', 'degraded') else 0}")
         if m.last_latency_ms is not None:
-            lines.append(f"myappsuptime_monitor_latency_ms{{{labels}}} {m.last_latency_ms}")
+            lines.append(f"appswatch_monitor_latency_ms{{{labels}}} {m.last_latency_ms}")
         if uptimes.get(m.id) is not None:
-            lines.append(f"myappsuptime_monitor_uptime_24h{{{labels}}} {uptimes[m.id]}")
+            lines.append(f"appswatch_monitor_uptime_24h{{{labels}}} {uptimes[m.id]}")
         if m.ssl_expires_at:
-            lines.append(f"myappsuptime_ssl_days_left{{{labels}}} {(aware(m.ssl_expires_at) - utcnow()).days}")
+            lines.append(f"appswatch_ssl_days_left{{{labels}}} {(aware(m.ssl_expires_at) - utcnow()).days}")
     return "\n".join(lines) + "\n"
 
 

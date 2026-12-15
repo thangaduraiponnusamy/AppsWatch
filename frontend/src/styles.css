@@ -1,4 +1,4 @@
-/* MyAppsUptime design system: light by default, dark via [data-theme="dark"] */
+/* AppsWatch design system: light by default, dark via [data-theme="dark"] */
 :root {
   --bg: #f4f6fb;
   --surface: #ffffff;
@@ -78,9 +78,8 @@ h2 { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .logo-beat { animation: none; } .logo-mark:hover { transform: none; } }
 .wordmark { display: flex; flex-direction: column; line-height: 1; }
 .wordmark .name { font-size: 20px; letter-spacing: -.035em; white-space: nowrap; }
-.wordmark .my { font-weight: 500; color: var(--text); }
 .wordmark .apps { font-weight: 700; color: var(--text); }
-.wordmark .uptime {
+.wordmark .watch {
   font-weight: 800; background: linear-gradient(90deg, #007993, #00cccc);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -947,8 +946,8 @@ label.check input { width: auto; }
   position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
   padding: 40px 48px; color: #fff; background: linear-gradient(150deg, #1e1b4b 0%, #312e81 45%, #0e7490 100%);
 }
-.auth-brand .wordmark .my, .auth-brand .wordmark .apps { color: #fff; }
-.auth-brand .wordmark .uptime { background: linear-gradient(90deg, #00cccc, #00e5aa); -webkit-background-clip: text; background-clip: text; }
+.auth-brand .wordmark .apps { color: #fff; }
+.auth-brand .wordmark .watch { background: linear-gradient(90deg, #00cccc, #00e5aa); -webkit-background-clip: text; background-clip: text; }
 .auth-pitch h1 { font-size: 32px; line-height: 1.2; letter-spacing: -.03em; }
 .auth-pitch p { color: rgba(255, 255, 255, .78); font-size: 15px; max-width: 420px; margin: 14px 0 22px; }
 .auth-pitch ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -1301,7 +1300,7 @@ th { color: var(--muted); background: var(--surface-2); }
 .logo-mark:hover { filter: none; }
 .logo-mark stop:first-child { stop-color: #007993; }
 .logo-mark stop:last-child { stop-color: #00cccc; }
-.wordmark .uptime { background: linear-gradient(90deg, var(--primary), var(--primary-2)); -webkit-background-clip: text; background-clip: text; }
+.wordmark .watch { background: linear-gradient(90deg, var(--primary), var(--primary-2)); -webkit-background-clip: text; background-clip: text; }
 
 /* buttons: pill, mono caps */
 .btn { border-radius: 10px; font: 600 11.5px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; padding: 9px 16px; }
@@ -1331,7 +1330,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-sof
 
 /* sign-in page */
 .auth-brand { background: radial-gradient(circle at 15% 15%, rgba(0, 204, 204, .16), transparent 45%), #000028; }
-.auth-brand .wordmark .uptime { background: linear-gradient(90deg, #00cccc, #00e5aa); -webkit-background-clip: text; background-clip: text; }
+.auth-brand .wordmark .watch { background: linear-gradient(90deg, #00cccc, #00e5aa); -webkit-background-clip: text; background-clip: text; }
 .auth-pitch li svg { color: #00cccc; }
 .auth-card h2 { font-weight: 700; }
 &[data-theme="dark"] body:has(.auth-page) { background: #000028; }

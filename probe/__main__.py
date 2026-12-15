@@ -92,7 +92,7 @@ class Probe:
             task.add_done_callback(self.tasks.discard)
 
     async def run(self) -> None:
-        headers = {"Authorization": f"Bearer {self.token}", "User-Agent": f"MyAppsUptime-Probe/{APP_VERSION}"}
+        headers = {"Authorization": f"Bearer {self.token}", "User-Agent": f"AppsWatch-Probe/{APP_VERSION}"}
         async with httpx.AsyncClient(headers=headers, timeout=20) as client:
             while True:
                 since = time.monotonic() - self.last_sync
@@ -110,7 +110,7 @@ def main() -> None:
     server, token = os.getenv("SERVER_URL", ""), os.getenv("PROBE_TOKEN", "")
     if not server.startswith(("http://", "https://")) or not token:
         sys.exit("Set SERVER_URL (for example https://uptime.example.com) and PROBE_TOKEN")
-    log.info("MyAppsUptime Probe %s", APP_VERSION)
+    log.info("AppsWatch Probe %s", APP_VERSION)
     try:
         asyncio.run(Probe(server, token).run())
     except KeyboardInterrupt:

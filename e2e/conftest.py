@@ -13,7 +13,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-UI = ROOT / "frontend" / "dist" / "myappsuptime-ui" / "browser"
+UI = ROOT / "frontend" / "dist" / "appswatch-ui" / "browser"
 PASSWORD = "Admin12345"
 DATA: dict[str, Path] = {}
 
@@ -36,7 +36,7 @@ def call(base: str, method: str, path: str, body: dict | None = None, token: str
 def server():
     if not (UI / "index.html").is_file():
         pytest.skip("Build the UI first: cd frontend && npx ng build")
-    data = Path(tempfile.mkdtemp(prefix="mau-e2e-"))
+    data = Path(tempfile.mkdtemp(prefix="aw-e2e-"))
     DATA["db"] = data / "main.db"  # database of the tenant "main"
     port = _free_port()
     # Tests monitor the local test server, which the SSRF guard blocks by default

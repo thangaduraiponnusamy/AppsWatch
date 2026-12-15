@@ -252,7 +252,7 @@ async def forgot_password(body: ForgotIn, request: Request):
             smtp, app_url = get_setting(db, "smtp"), notifier.server_url(get_setting(db, "general"))
             token = create_reset_token(db, user)
             error = await notifier.send_text(
-                smtp, [user.email], "Reset your MyAppsUptime password",
+                smtp, [user.email], "Reset your AppsWatch password",
                 f"Hello {user.name or user.username},\n\nUse this link to set a new password. "
                 f"It works once and expires in {RESET_MIN} minutes:\n\n{app_url}/reset-password?token={token}\n\n"
                 "If you did not ask for this, you can ignore this email.")
@@ -345,7 +345,7 @@ async def send_email_code(user: Principal = Depends(current_user)):
         minutes = get_setting(home, "general")["email_code_min"]
         code, email, name = create_email_code(home, row, minutes), row.email, row.name or row.username
     error = await notifier.send_text(
-        smtp, [email], f"MyAppsUptime code: {code}",
+        smtp, [email], f"AppsWatch code: {code}",
         f"Hello {name},\n\nYour code to verify this email is {code}\n\nIt works once and expires in {minutes} minutes.\n"
         "If you did not ask for this, you can ignore this email.")
     if error:

@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 
 # Must be set before the app is imported
-DATA = Path(tempfile.mkdtemp(prefix="mau-tests-"))
+DATA = Path(tempfile.mkdtemp(prefix="aw-tests-"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(DATA / 'main.db').as_posix()}"
 os.environ["BACKUP_DIR"] = str(DATA / "backups")
 # All test logins come from one address

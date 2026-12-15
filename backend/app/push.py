@@ -207,7 +207,7 @@ class PushTestIn(BaseModel):
 async def test(body: PushTestIn | None = None, user: Principal = Depends(require_user)):
     """Send a test to the user's devices; reports the push service status per device."""
     _own(user)
-    payload = {"title": "MyAppsUptime test", "body": "Push notifications work on this device.",
+    payload = {"title": "AppsWatch test", "body": "Push notifications work on this device.",
                "tag": "test", "url": "/settings/notifications", "require_interaction": True}
     results: list[dict] = []
     sent, errors = await send_to(user.tenant, {user.id}, payload, results=results)

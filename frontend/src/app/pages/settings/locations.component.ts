@@ -10,7 +10,7 @@ import { copyText } from '../../shared/clipboard';
 import { IconComponent } from '../../shared/icon.component';
 import { short } from '../../shared/time';
 
-const IMAGE = 'ghcr.io/thangaduraiponnusamy/myappsuptime-probe:latest';
+const IMAGE = 'ghcr.io/thangaduraiponnusamy/appswatch-probe:latest';
 
 @Component({
   selector: 'app-settings-locations',
@@ -95,7 +95,7 @@ export class LocationSettingsComponent {
   notice = signal('');
   name = '';
   serverVersion = signal('');
-  readonly updateCmd = `docker pull ${IMAGE}\ndocker rm -f myappsuptime-probe`;
+  readonly updateCmd = `docker pull ${IMAGE}\ndocker rm -f appswatch-probe`;
   hasOutdated = computed(() => this.probes().some((p) => this.outdated(p)));
 
   constructor() {
@@ -133,7 +133,7 @@ export class LocationSettingsComponent {
   }
 
   dockerCmd(p: Probe): string {
-    return `docker run -d --name myappsuptime-probe --restart unless-stopped --network host \\\n` +
+    return `docker run -d --name appswatch-probe --restart unless-stopped --network host \\\n` +
       `  -e SERVER_URL=${location.origin} -e PROBE_TOKEN=${p.token} \\\n  ${IMAGE}`;
   }
 
