@@ -188,7 +188,7 @@ const ARCHIVES: { value: VmJob['archive']; label: string; hint: string }[] = [
             <label>Name <input name="name" [(ngModel)]="m.name" maxlength="120" placeholder="web-01" [class.bad]="bad(mErr, 'name')" (blur)="seen.add('name')" />
               @if (bad(mErr, 'name'); as e) { <small class="error">{{ e }}</small> }</label>
             @if (m.local) {
-              <small class="muted pick-hint">The server where AppsWatch runs. No SSH needed.</small>
+              <small class="muted pick-hint">The server where OpsWatch runs. No SSH needed.</small>
             } @else {
               <div class="hp">
                 <label>Address <input name="host" [(ngModel)]="m.host" maxlength="253" placeholder="10.0.0.20 or vm1.example.com" autocomplete="off" spellcheck="false"
@@ -341,7 +341,7 @@ const ARCHIVES: { value: VmJob['archive']; label: string; hint: string }[] = [
             <div class="full">
               <div class="segmented">
                 <button type="button" class="chip" [class.active]="j.source === 'paths'" (click)="j.source = 'paths'">Folders from a server</button>
-                <button type="button" class="chip" [class.active]="j.source === 'app'" (click)="j.source = 'app'">AppsWatch data</button>
+                <button type="button" class="chip" [class.active]="j.source === 'app'" (click)="j.source = 'app'">OpsWatch data</button>
               </div>
             </div>
             }
@@ -788,7 +788,7 @@ export class VmsComponent implements OnDestroy {
       const n = x.steps.length;
       return `${n} command${n === 1 ? '' : 's'} on ${x.machine_ids.map((id) => this.name(id)).join(', ')}`;
     }
-    const from = x.source === 'app' ? 'AppsWatch data' : `${this.name(x.source_id)} (${x.paths.length} paths)`;
+    const from = x.source === 'app' ? 'OpsWatch data' : `${this.name(x.source_id)} (${x.paths.length} paths)`;
     const as = x.archive === 'folder' ? 'as plain copy' : `as .${x.archive || 'tar.gz'}`;
     return `Backup ${from} to ${this.name(x.dest_id)}:${x.dest_dir} ${as}, keep ${x.keep}`;
   }

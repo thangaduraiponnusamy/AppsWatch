@@ -175,7 +175,7 @@ class JobIn(BaseModel):
     alert: bool = True
     machine_ids: list[int] = Field(default_factory=list, max_length=50)
     steps: list[str] = Field(default_factory=list, max_length=30)
-    source: Literal["paths", "app"] = "paths"  # app = the AppsWatch backup, needs LOCAL_COMMANDS
+    source: Literal["paths", "app"] = "paths"  # app = the OpsWatch backup, needs LOCAL_COMMANDS
     source_id: int | None = None
     paths: list[str] = Field(default_factory=list, max_length=50)
     dest_id: int | None = None
@@ -591,12 +591,12 @@ def _pack(db, job: VmJob, target: Path, out: _Log) -> int:
             if not allowed:
                 raise VmError(LOCAL_OFF)
             if not backup.supported():
-                raise VmError("AppsWatch backups work with SQLite databases only")
+                raise VmError("OpsWatch backups work with SQLite databases only")
             if backup.due():
                 backup.run()
             latest = backup.list_all()[0]["name"]
-            out.add(f"AppsWatch backup {latest}\n")
-            return _add_local(tar, backup.backup_dir() / latest, f"appswatch/{latest}")
+            out.add(f"OpsWatch backup {latest}\n")
+            return _add_local(tar, backup.backup_dir() / latest, f"opswatch/{latest}")
         src = db.get(Machine, job.source_id)
         if src is None:
             raise VmError("The server to copy from was deleted")

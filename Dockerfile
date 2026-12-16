@@ -9,11 +9,11 @@ RUN NG_CLI_ANALYTICS=false npx ng build --configuration production
 # ---------- Stage 2: Python API + UI in one image ----------
 FROM python:3.12-slim
 
-LABEL org.opencontainers.image.title="AppsWatch"
+LABEL org.opencontainers.image.title="OpsWatch"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATABASE_URL=sqlite:////data/appswatch.db \
+    DATABASE_URL=sqlite:////data/opswatch.db \
     STATIC_DIR=/app/static \
     FORWARDED_ALLOW_IPS=127.0.0.1,172.16.0.0/12
 
@@ -27,7 +27,7 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/app ./app
-COPY --from=ui /ui/dist/appswatch-ui/browser ./static
+COPY --from=ui /ui/dist/opswatch-ui/browser ./static
 
 # Runs as non-root; only /data (and /tmp) need to be writable, so the root file system can be read-only
 RUN groupadd --system --gid 10001 appuser \

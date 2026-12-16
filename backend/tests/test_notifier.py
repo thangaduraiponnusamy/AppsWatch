@@ -42,7 +42,7 @@ def mock_client(monkeypatch, handler):
 def test_teams_and_time(alert):
     assert alert.local_time == "2026-11-12 16:38:56 (Asia/Kolkata)"
     card = notifier.teams_payload(alert)["attachments"][0]["content"]
-    assert [x["title"] for x in card["actions"]] == ["View monitor", "Open AppsWatch"]
+    assert [x["title"] for x in card["actions"]] == ["View monitor", "Open OpsWatch"]
     bad = notifier.Alert(monitor="X", status="down", message="m", tz="Bad/Zone")
     assert bad.local_time.endswith("(UTC)") and bad.buttons() == []
 

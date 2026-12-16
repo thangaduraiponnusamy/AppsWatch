@@ -4,7 +4,7 @@
   "cli": { "analytics": false },
   "newProjectRoot": "projects",
   "projects": {
-    "appswatch-ui": {
+    "opswatch-ui": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -13,7 +13,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/appswatch-ui",
+            "outputPath": "dist/opswatch-ui",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
@@ -33,8 +33,8 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
-            "production": { "buildTarget": "appswatch-ui:build:production" },
-            "development": { "buildTarget": "appswatch-ui:build:development" }
+            "production": { "buildTarget": "opswatch-ui:build:production" },
+            "development": { "buildTarget": "opswatch-ui:build:development" }
           },
           "defaultConfiguration": "development"
         }

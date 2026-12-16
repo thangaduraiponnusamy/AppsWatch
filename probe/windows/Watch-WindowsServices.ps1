@@ -1,11 +1,11 @@
 <#
 .Synopsis
-  Reports Windows services (Azure DevOps agents, Docker) to an AppsWatch Push monitor.
+  Reports Windows services (Azure DevOps agents, Docker) to an OpsWatch Push monitor.
 .Description
   Sends status=up when every service is Running, status=down with the stopped or missing services otherwise.
   If the machine is off or the task stops, no push arrives and the monitor goes DOWN after its interval.
 
-  -Install copies this script to C:\ProgramData\AppsWatch and runs it every minute and at startup as SYSTEM.
+  -Install copies this script to C:\ProgramData\OpsWatch and runs it every minute and at startup as SYSTEM.
   -Uninstall removes the task and the copied script.
 .Example
   .\Watch-WindowsServices.ps1 -PushUrl "https://uptime.example.com/api/public/push/<token>" -Install
@@ -19,10 +19,10 @@ param(
     [string[]]$Services = @('vstsagent.*', 'docker'),
     [switch]$Install,
     [switch]$Uninstall,
-    [string]$TaskName = 'AppsWatch service watch'
+    [string]$TaskName = 'OpsWatch service watch'
 )
 $ErrorActionPreference = 'Stop'
-$InstallDir = Join-Path $env:ProgramData 'AppsWatch'
+$InstallDir = Join-Path $env:ProgramData 'OpsWatch'
 $InstalledScript = Join-Path $InstallDir 'Watch-WindowsServices.ps1'
 
 function Test-Admin {

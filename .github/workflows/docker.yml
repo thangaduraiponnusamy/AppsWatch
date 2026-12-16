@@ -83,7 +83,7 @@ jobs:
     if: github.event_name != 'pull_request' && needs.changes.outputs.any == 'true'
     runs-on: ubuntu-latest
     strategy:
-      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }} # image "" = ghcr.io/<owner>/appswatch, "-probe" = appswatch-probe
+      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }} # image "" = ghcr.io/<owner>/opswatch, "-probe" = opswatch-probe
     steps:
       - uses: actions/checkout@v4
 

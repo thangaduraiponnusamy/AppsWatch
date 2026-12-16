@@ -1,8 +1,8 @@
 services:
-  appswatch:
+  opswatch:
     build: .
-    image: appswatch:latest
-    container_name: appswatch
+    image: opswatch:latest
+    container_name: opswatch
     ports:
       - "8000:8000"
     environment:
@@ -10,7 +10,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-}
       SECRET_KEY: ${SECRET_KEY:-}
     volumes:
-      - appswatch-data:/data
+      - opswatch-data:/data
     read_only: true
     tmpfs:
       - /tmp
@@ -21,4 +21,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  appswatch-data:
+  opswatch-data:

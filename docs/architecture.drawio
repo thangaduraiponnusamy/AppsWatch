@@ -4,10 +4,10 @@
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
-                <mxCell id="title" parent="1" style="text;html=1;fontSize=18;align=left;verticalAlign=middle;" value="&lt;b&gt;AppsWatch - architecture&lt;/b&gt;" vertex="1">
+                <mxCell id="title" parent="1" style="text;html=1;fontSize=18;align=left;verticalAlign=middle;" value="&lt;b&gt;OpsWatch - architecture&lt;/b&gt;" vertex="1">
                     <mxGeometry height="30" width="400" x="40" as="geometry"/>
                 </mxCell>
-                <mxCell id="server" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#e5f2f4;strokeColor=#007993;verticalAlign=top;fontStyle=1;" value="AppsWatch Server (Docker image: appswatch)" vertex="1">
+                <mxCell id="server" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#e5f2f4;strokeColor=#007993;verticalAlign=top;fontStyle=1;" value="OpsWatch Server (Docker image: opswatch)" vertex="1">
                     <mxGeometry height="420" width="520" x="300" y="40" as="geometry"/>
                 </mxCell>
                 <mxCell id="ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#007993;" value="Web UI (Angular)" vertex="1">
@@ -52,7 +52,7 @@
                 <mxCell id="home" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#f0fdf4;strokeColor=#16a34a;verticalAlign=top;fontStyle=1;" value="Private network - private location &quot;Office-Lab&quot; (example, no inbound ports needed)" vertex="1">
                     <mxGeometry height="240" width="850" x="300" y="540" as="geometry"/>
                 </mxCell>
-                <mxCell id="probe" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;" value="&lt;b&gt;Probe container&lt;/b&gt;&lt;br&gt;(appswatch-probe)&lt;br&gt;runs on Lab server" vertex="1">
+                <mxCell id="probe" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;" value="&lt;b&gt;Probe container&lt;/b&gt;&lt;br&gt;(opswatch-probe)&lt;br&gt;runs on Lab server" vertex="1">
                     <mxGeometry height="70" width="220" x="340" y="610" as="geometry"/>
                 </mxCell>
                 <mxCell id="router" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;" value="Router 10.0.0.1&lt;br&gt;(Ping / TCP)" vertex="1">

@@ -319,7 +319,7 @@ export class NotificationSettingsComponent {
     try {
       const reg = await this.registration();
       if (!reg) return;
-      await withTimeout(reg.showNotification('AppsWatch', { body: 'Local test: this browser can show notifications.', tag: 'local-test' }),
+      await withTimeout(reg.showNotification('OpsWatch', { body: 'Local test: this browser can show notifications.', tag: 'local-test' }),
         5000, 'The browser did not show it.');
       this.pushNotice.set('Local test shown. If you see nothing, notifications are blocked in Windows or the browser.');
     } catch (e: any) {

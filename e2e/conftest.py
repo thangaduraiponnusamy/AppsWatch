@@ -13,7 +13,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-UI = ROOT / "frontend" / "dist" / "appswatch-ui" / "browser"
+UI = ROOT / "frontend" / "dist" / "opswatch-ui" / "browser"
 PASSWORD = "Admin12345"
 DATA: dict[str, Path] = {}
 

@@ -1,6 +1,6 @@
-<img src="branding/logo-full.svg" alt="AppsWatch" width="352" />
+<img src="branding/logo-full.svg" alt="OpsWatch" width="352" />
 
-# AppsWatch
+# OpsWatch
 
 Self-hosted uptime and SLA monitoring for your apps.
 Python (FastAPI) backend + Angular frontend, shipped as **one Docker image**.
@@ -26,9 +26,9 @@ Python (FastAPI) backend + Angular frontend, shipped as **one Docker image**.
 |---|---|
 | ![Settings > Tenants](preview/ui-tenants.png) | ![Tenant opened by the super admin](preview/ui-tenant-open.png) |
 
-## Why AppsWatch (vs Uptime Kuma)
+## Why OpsWatch (vs Uptime Kuma)
 
-| Feature | Uptime Kuma | AppsWatch |
+| Feature | Uptime Kuma | OpsWatch |
 |---|---|---|
 | HTTP, keyword, TCP, ping, DNS, push | Yes | Yes |
 | JSON assertion (`data.status == ok`) | Yes | Yes |
@@ -69,7 +69,7 @@ docker compose up -d --build
 
 Open http://localhost:8000
 
-Data is stored in the `appswatch-data` Docker volume.
+Data is stored in the `opswatch-data` Docker volume.
 
 ## First sign-in
 
@@ -233,14 +233,14 @@ cd backend
 python -m app.reset_password admin2 'NewPassword123'
 ```
 
-In Docker: `docker exec -it appswatch python -m app.reset_password admin2 'NewPassword123'`
+In Docker: `docker exec -it opswatch python -m app.reset_password admin2 'NewPassword123'`
 
 **Single sign-on (Auth0)**
 
 One Auth0 application for all tenants, set by the super admin. User name and password sign-in keeps working.
 
 1. In Auth0, create a Regular Web Application.
-2. In AppsWatch (admin2 tenant), open Settings > Sign-in (Auth0). Copy the Allowed Callback URLs, Allowed Logout URLs and Allowed Web Origins shown there into the Auth0 application.
+2. In OpsWatch (admin2 tenant), open Settings > Sign-in (Auth0). Copy the Allowed Callback URLs, Allowed Logout URLs and Allowed Web Origins shown there into the Auth0 application.
 3. Enter the Auth0 domain, client ID and client secret, tick "Turn on sign-in with Auth0" and save. Optional: a connection (to skip the Auth0 chooser) and the button text.
 4. The Auth0 button shows on the normal sign-in page (`/login`).
 
@@ -266,7 +266,7 @@ One Auth0 application for all tenants, set by the super admin. User name and pas
 
 To add a migration for a new feature: append a step with the next number. Never change a released step.
 
-**Coming from MyAppsUptime:** stop the app and rename `myappsuptime.db` to `appswatch.db` in the data folder. The `tenants/` and `backups/` folders stay as they are.
+**Coming from AppsWatch or MyAppsUptime:** stop the app and rename `appswatch.db` (or `myappsuptime.db`) to `opswatch.db` in the data folder. The `tenants/` and `backups/` folders stay as they are.
 
 **Database backup**
 
@@ -285,8 +285,8 @@ To add a migration for a new feature: append a step with the next number. Never 
 ### Without compose
 
 ```bash
-docker build -t appswatch:latest .
-docker run -d --name appswatch -p 8000:8000 -v appswatch-data:/data appswatch:latest
+docker build -t opswatch:latest .
+docker run -d --name opswatch -p 8000:8000 -v opswatch-data:/data opswatch:latest
 ```
 
 ### Ready-made image
@@ -303,13 +303,13 @@ Every push to `main`, `develop`, `release/*`, `feature/*` and every `v*` tag bui
 | git tag `v17` | `v17` |
 
 ```bash
-docker run -d --name appswatch -p 8000:8000 -v appswatch-data:/data ghcr.io/thangaduraiponnusamy/appswatch:latest
+docker run -d --name opswatch -p 8000:8000 -v opswatch-data:/data ghcr.io/thangaduraiponnusamy/opswatch:latest
 ```
 
 Production (one command; generate values with `openssl rand -base64 32` and keep them in a password manager):
 
 ```bash
-docker run -d --name appswatch --restart unless-stopped -p 127.0.0.1:8000:8000 -e APP_ENV=production -e APP_URL=https://uptime.example.com -e DB_PASSWORD='<16+ chars>' -e SECRET_KEY='<32+ chars>' -v appswatch-data:/data ghcr.io/thangaduraiponnusamy/appswatch:latest
+docker run -d --name opswatch --restart unless-stopped -p 127.0.0.1:8000:8000 -e APP_ENV=production -e APP_URL=https://uptime.example.com -e DB_PASSWORD='<16+ chars>' -e SECRET_KEY='<32+ chars>' -v opswatch-data:/data ghcr.io/thangaduraiponnusamy/opswatch:latest
 ```
 
 Start the line with a space so bash does not save it in history. Safer: `--env-file` (see [docs/USAGE.md](docs/USAGE.md#production-setup)).
@@ -319,25 +319,25 @@ Start the line with a space so bash does not save it in history. Safer: `--env-f
 To monitor containers on the same host, the app needs the Docker socket. Mounts cannot be added to a running container, so remove and run it again with two extra options **before** the image name:
 
 ```bash
-docker rm -f appswatch
-docker run -d --name appswatch --restart unless-stopped \
+docker rm -f opswatch
+docker run -d --name opswatch --restart unless-stopped \
   -p 127.0.0.1:8000:8000 \
   -e APP_ENV=production -e APP_URL=https://uptime.example.com \
   -e DB_PASSWORD='<same as before>' -e SECRET_KEY='<same as before>' \
-  -v appswatch-data:/data \
+  -v opswatch-data:/data \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   --group-add $(stat -c %g /var/run/docker.sock) \
-  ghcr.io/thangaduraiponnusamy/appswatch:latest
+  ghcr.io/thangaduraiponnusamy/opswatch:latest
 ```
 
-- Keep the same `DB_PASSWORD`, `SECRET_KEY` and data volume, or existing data cannot be read. To see the current values: `docker inspect appswatch --format '{{range .Config.Env}}{{println .}}{{end}}'`
+- Keep the same `DB_PASSWORD`, `SECRET_KEY` and data volume, or existing data cannot be read. To see the current values: `docker inspect opswatch --format '{{range .Config.Env}}{{println .}}{{end}}'`
 - `--group-add` is needed because the app runs as user 10001, and the socket belongs to the `docker` group.
 
 Check it:
 
 ```bash
-docker inspect appswatch --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
-docker exec appswatch ls -l /var/run/docker.sock
+docker inspect opswatch --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
+docker exec opswatch ls -l /var/run/docker.sock
 ```
 
 The first command must list `/var/run/docker.sock -> /var/run/docker.sock`. Then click **Check now** on the monitor.
@@ -355,8 +355,8 @@ The socket gives full control of Docker, even with `:ro`. Add it only if you use
 ### Images
 | Image | What |
 |---|---|
-| `ghcr.io/thangaduraiponnusamy/appswatch` | Server (UI + API) |
-| `ghcr.io/thangaduraiponnusamy/appswatch-probe` | Probe for private locations. See [docs/USAGE.md](docs/USAGE.md#13-private-locations-probes) |
+| `ghcr.io/thangaduraiponnusamy/opswatch` | Server (UI + API) |
+| `ghcr.io/thangaduraiponnusamy/opswatch-probe` | Probe for private locations. See [docs/USAGE.md](docs/USAGE.md#13-private-locations-probes) |
 
 Both images are built for amd64 and arm64, with the same tags. `DB_PASSWORD` works only on amd64.
 
@@ -373,7 +373,7 @@ Both images are built for amd64 and arm64, with the same tags. `DB_PASSWORD` wor
 | `APP_URL` | empty | App address for alert buttons and links, if not set in Settings > General |
 | `TZ` | `UTC` | Time zone for alerts (for example `Asia/Kolkata`), if not set in Settings > General |
 | `SESSION_DAYS` | `7` | How long a sign-in lasts |
-| `DATABASE_URL` | `sqlite:////data/appswatch.db` | SQLAlchemy database URL |
+| `DATABASE_URL` | `sqlite:////data/opswatch.db` | SQLAlchemy database URL |
 | `TENANT_DATA_DIR` | `tenants/` next to the main DB | Where tenant database files live |
 | `BACKUP_DIR` | `backups/` next to the main DB | Where daily backups are saved |
 | `CORS_ORIGINS` | `http://localhost:4200` | Only for local dev |
@@ -386,7 +386,7 @@ Runs the API and the built UI together on one port. Commands are for Git Bash on
 **First time only** (install backend and frontend dependencies, build the UI):
 
 ```bash
-cd AppsWatch/backend
+cd OpsWatch/backend
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 
@@ -398,8 +398,8 @@ NG_CLI_ANALYTICS=false npx ng build
 **Start the app:**
 
 ```bash
-cd AppsWatch/backend
-STATIC_DIR=../frontend/dist/appswatch-ui/browser .venv/Scripts/python.exe -m uvicorn app.main:app --port 8000
+cd OpsWatch/backend
+STATIC_DIR=../frontend/dist/opswatch-ui/browser .venv/Scripts/python.exe -m uvicorn app.main:app --port 8000
 ```
 
 Open http://127.0.0.1:8000. Stop with `Ctrl+C`.
@@ -408,8 +408,8 @@ Open http://127.0.0.1:8000. Stop with `Ctrl+C`.
 |---|---|
 | Rebuild UI after frontend changes | `cd ../frontend && NG_CLI_ANALYTICS=false npx ng build` (then restart the app) |
 | API docs | http://127.0.0.1:8000/docs |
-| Local data file | `backend/appswatch.db` |
-| Start fresh | Stop the app, delete `backend/appswatch.db`, start again |
+| Local data file | `backend/opswatch.db` |
+| Start fresh | Stop the app, delete `backend/opswatch.db`, start again |
 | "Port 8000 already in use" | Another copy is running. Stop it, or use `--port 8001` |
 | Run backend tests | `.venv/Scripts/python.exe -m pip install -r requirements-dev.txt && .venv/Scripts/python.exe -m pytest -q` |
 | Run browser tests (UI built first) | From the repo root: `pip install -r e2e/requirements.txt && python -m playwright install chromium && python -m pytest e2e -q` |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Decides which images a push needs: the server (appswatch), the probe (appswatch-probe) or both.
+# Decides which images a push needs: the server (opswatch), the probe (opswatch-probe) or both.
 # Used by .github/workflows/docker.yml. Writes `matrix` and `any` to $GITHUB_OUTPUT (stdout when unset).
 # Input (env): BEFORE (commit before the push), GITHUB_SHA, GITHUB_REF, GITHUB_EVENT_NAME.
 set -euo pipefail

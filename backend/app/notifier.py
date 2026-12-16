@@ -83,7 +83,7 @@ class Alert:
             out.append(("View monitor", self.link))
         out += self.actions
         if self.app_url:
-            out.append(("Open AppsWatch", self.app_url))
+            out.append(("Open OpsWatch", self.app_url))
         return out
 
 
@@ -99,15 +99,15 @@ def teams_payload(alert: Alert) -> dict:
     body = [
         {"type": "Container", "style": style, "bleed": True, "items": [{"type": "ColumnSet", "columns": [
             {"type": "Column", "width": "auto", "verticalContentAlignment": "Center", "items": [
-                {"type": "Image", "url": LOGO_DATA_URI, "width": "40px", "height": "40px", "altText": "AppsWatch"}]},
+                {"type": "Image", "url": LOGO_DATA_URI, "width": "40px", "height": "40px", "altText": "OpsWatch"}]},
             {"type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [
                 {"type": "TextBlock", "text": alert.title, "size": "Large", "weight": "Bolder", "color": color, "wrap": True},
-                {"type": "TextBlock", "text": "AppsWatch alert", "isSubtle": True, "spacing": "None", "wrap": True}]},
+                {"type": "TextBlock", "text": "OpsWatch alert", "isSubtle": True, "spacing": "None", "wrap": True}]},
         ]}]},
         {"type": "FactSet", "spacing": "Medium", "facts": [{"title": k, "value": v} for k, v in alert.facts()]},
     ]
     if alert.app_url:
-        body.append({"type": "TextBlock", "text": f"Sent by AppsWatch on [{alert.server}]({alert.app_url})",
+        body.append({"type": "TextBlock", "text": f"Sent by OpsWatch on [{alert.server}]({alert.app_url})",
                      "size": "Small", "isSubtle": True, "wrap": True, "separator": True, "spacing": "Medium"})
     card = {
         "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
@@ -126,7 +126,7 @@ def telegram_payload(alert: Alert, chat_id: str) -> dict:
     dot = {"up": "\U0001F7E2", "down": "\U0001F534", "degraded": "\U0001F7E0", "warning": "\U0001F7E0", "maintenance": "\U0001F535"}.get(alert.status, "\u26AA")
     lines = [f"{dot} <b>{escape(alert.title)}</b>", ""]
     lines += [f"<b>{escape(k)}:</b> {escape(v)}" for k, v in alert.facts()]
-    lines += ["", f"<i>AppsWatch{' on ' + escape(alert.server) if alert.server else ''}</i>"]
+    lines += ["", f"<i>OpsWatch{' on ' + escape(alert.server) if alert.server else ''}</i>"]
     payload = {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML",
                "link_preview_options": {"is_disabled": True}}
     if alert.buttons():
@@ -162,11 +162,11 @@ def discord_payload(alert: Alert) -> dict:
     embed = {
         "title": alert.title[:256], "color": color, "timestamp": alert.at.isoformat(),
         "fields": [{"name": k, "value": v[:1024], "inline": k in ("Status", "Project", "Time")} for k, v in alert.facts()],
-        "footer": {"text": f"AppsWatch{' on ' + alert.server if alert.server else ''}"},
+        "footer": {"text": f"OpsWatch{' on ' + alert.server if alert.server else ''}"},
     }
     if alert.buttons():
         embed["description"] = "  |  ".join(f"[{t}]({u})" for t, u in alert.buttons())
-    return {"username": "AppsWatch", "embeds": [embed], "allowed_mentions": {"parse": []}}
+    return {"username": "OpsWatch", "embeds": [embed], "allowed_mentions": {"parse": []}}
 
 
 def ntfy_payload(alert: Alert, topic: str) -> dict:
@@ -236,18 +236,18 @@ def build_email(alert: Alert, sender: str, recipients: list[str]) -> EmailMessag
     )
     buttons = (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate">'
                f'<tr>{cells}</tr></table>') if cells else ""
-    footer = (f'Sent by AppsWatch on <a href="{escape(alert.app_url)}" style="color:#64748b">{escape(alert.server)}</a>'
-              if alert.app_url else "Sent by AppsWatch")
+    footer = (f'Sent by OpsWatch on <a href="{escape(alert.app_url)}" style="color:#64748b">{escape(alert.server)}</a>'
+              if alert.app_url else "Sent by OpsWatch")
     msg.add_alternative(
         f'<div style="background:#f1f5f9;padding:24px 12px;font-family:Segoe UI,Arial,sans-serif;font-size:14px">'
         f'<table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#ffffff;'
         f'border:1px solid #e2e8f0;border-radius:8px;border-collapse:separate;overflow:hidden">'
         f'<tr><td style="border-top:4px solid {color};padding:20px 24px 8px">'
         f'<table role="presentation"><tr>'
-        f'<td style="padding-right:12px"><img src="cid:aw-logo" width="40" height="40" alt="AppsWatch" '
+        f'<td style="padding-right:12px"><img src="cid:aw-logo" width="40" height="40" alt="OpsWatch" '
         f'style="display:block;border-radius:8px"></td>'
         f'<td><div style="font-size:18px;font-weight:700;color:{color}">{escape(alert.title)}</div>'
-        f'<div style="color:#64748b;font-size:12px">AppsWatch alert</div></td></tr></table></td></tr>'
+        f'<div style="color:#64748b;font-size:12px">OpsWatch alert</div></td></tr></table></td></tr>'
         f'<tr><td style="padding:8px 24px"><table role="presentation" style="border-collapse:collapse">{rows}</table></td></tr>'
         f'<tr><td style="padding:8px 24px 12px">{buttons}</td></tr>'
         f'<tr><td style="padding:12px 24px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12px">{footer}</td></tr>'
