@@ -6,7 +6,7 @@ let nextId = 0;
   selector: 'app-logo',
   standalone: true,
   template: `
-    <svg class="logo-mark" [attr.width]="size()" [attr.height]="size()" viewBox="0 0 64 64" role="img" aria-label="AppsWatch">
+    <svg class="logo-mark" [attr.width]="size()" [attr.height]="size()" viewBox="0 0 64 64" role="img" aria-label="OpsWatch">
       <defs>
         <linearGradient [attr.id]="gid" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
           <stop offset="0" stop-color="#007993" />
@@ -21,7 +21,7 @@ let nextId = 0;
     </svg>
     @if (wordmark()) {
       <span class="wordmark">
-        <span class="name"><span class="apps">Apps</span><span class="watch">Watch</span></span>
+        <span class="name"><span class="apps">Ops</span><span class="watch">Watch</span></span>
         @if (tagline()) { <span class="tagline">Your watcher</span> }
       </span>
     }

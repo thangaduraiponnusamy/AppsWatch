@@ -1,5 +1,5 @@
 """Change the database password. Stop the app first, then run with the current password set:
-docker run --rm -it -v appswatch-data:/data -e DB_PASSWORD=<current> <image> python -m app.change_db_password"""
+docker run --rm -it -v opswatch-data:/data -e DB_PASSWORD=<current> <image> python -m app.change_db_password"""
 import getpass
 import sys
 from pathlib import Path

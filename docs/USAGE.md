@@ -1,4 +1,4 @@
-# AppsWatch - Usage Guide
+# OpsWatch - Usage Guide
 
 ## 0. Install without building
 
@@ -7,27 +7,27 @@ A ready-made image is published to GitHub Container Registry on every push. Use 
 **Docker run**
 
 ```bash
-docker pull ghcr.io/thangaduraiponnusamy/appswatch:latest
-docker run -d --name appswatch -p 8000:8000 \
-  -v appswatch-data:/data --restart unless-stopped \
-  ghcr.io/thangaduraiponnusamy/appswatch:latest
+docker pull ghcr.io/thangaduraiponnusamy/opswatch:latest
+docker run -d --name opswatch -p 8000:8000 \
+  -v opswatch-data:/data --restart unless-stopped \
+  ghcr.io/thangaduraiponnusamy/opswatch:latest
 ```
 
 **Docker compose** (save as `docker-compose.yml`, then `docker compose up -d`)
 
 ```yaml
 services:
-  appswatch:
-    image: ghcr.io/thangaduraiponnusamy/appswatch:latest
-    container_name: appswatch
+  opswatch:
+    image: ghcr.io/thangaduraiponnusamy/opswatch:latest
+    container_name: opswatch
     ports:
       - "8000:8000"
     volumes:
-      - appswatch-data:/data
+      - opswatch-data:/data
     restart: unless-stopped
 
 volumes:
-  appswatch-data:
+  opswatch-data:
 ```
 
 Open http://localhost:8000 and sign in with `admin2` / `password`. You must change the password right away.
@@ -77,8 +77,8 @@ The socket gives full control of Docker, even with `:ro`. Add it only if you use
 **Update to a new version** (data in the volume is kept)
 
 ```bash
-docker pull ghcr.io/thangaduraiponnusamy/appswatch:latest
-docker rm -f appswatch
+docker pull ghcr.io/thangaduraiponnusamy/opswatch:latest
+docker rm -f opswatch
 # run the same "docker run" command again, or: docker compose up -d
 ```
 
@@ -170,7 +170,7 @@ The monitor page shows the grade and a pass/fail list.
 
 Set `OTEL_EXPORTER_OTLP_ENDPOINT` (for example `http://otel-collector:4318`) and install
 `opentelemetry-sdk opentelemetry-exporter-otlp-proto-http`. Each failed check is sent as one trace with a span per timing part.
-`OTEL_SERVICE_NAME` sets the service name (default `appswatch`). Without these, nothing is sent.
+`OTEL_SERVICE_NAME` sets the service name (default `opswatch`). Without these, nothing is sent.
 
 ## 4. Push monitors (cron jobs)
 
@@ -226,10 +226,10 @@ Get-Service | Where-Object { $_.Name -like '*docker*' -or $_.DisplayName -like '
 | Docker Desktop | `com.docker.service` |
 | Docker Engine | `docker` |
 
-**Check the task**: Task Scheduler (run as Administrator) > **Task Scheduler Library** (top folder) > **AppsWatch service watch**. Or:
+**Check the task**: Task Scheduler (run as Administrator) > **Task Scheduler Library** (top folder) > **OpsWatch service watch**. Or:
 
 ```powershell
-Get-ScheduledTask -TaskName 'AppsWatch service watch' | Get-ScheduledTaskInfo | Select-Object LastRunTime, LastTaskResult, NextRunTime
+Get-ScheduledTask -TaskName 'OpsWatch service watch' | Get-ScheduledTaskInfo | Select-Object LastRunTime, LastTaskResult, NextRunTime
 ```
 
 `LastTaskResult` `0` = last run worked.
@@ -281,7 +281,7 @@ Set these in **Settings > General** so alerts look right:
 
 | Setting | Used for |
 |---|---|
-| App address | **View monitor** and **Open AppsWatch** buttons, server link at the bottom |
+| App address | **View monitor** and **Open OpsWatch** buttons, server link at the bottom |
 | Time zone for alerts | Time shown in alerts, for example `2026-11-12 16:38:56 (Asia/Kolkata)` |
 
 Without them, the `APP_URL` and `TZ` environment variables are used (default: no buttons, UTC).
@@ -379,7 +379,7 @@ For the probe, add `--cap-add NET_RAW` if Ping monitors fail:
 
 ```bash
 docker run -d --read-only --tmpfs /tmp --cap-drop ALL --cap-add NET_RAW \
-  --security-opt no-new-privileges:true -e SERVER_URL=... -e PROBE_TOKEN=... appswatch-probe
+  --security-opt no-new-privileges:true -e SERVER_URL=... -e PROBE_TOKEN=... opswatch-probe
 ```
 
 ### Production setup
@@ -395,7 +395,7 @@ Set `APP_ENV=production`. The app then **refuses to start** unless all of these 
 
 ```bash
 umask 077
-cat > appswatch.env <<EOF
+cat > opswatch.env <<EOF
 APP_ENV=production
 APP_URL=https://uptime.example.com
 DB_PASSWORD=$(openssl rand -base64 32)
@@ -403,19 +403,19 @@ SECRET_KEY=$(openssl rand -base64 48)
 TZ=Asia/Kolkata
 EOF
 
-docker run -d --name appswatch --restart unless-stopped \
+docker run -d --name opswatch --restart unless-stopped \
   -p 127.0.0.1:8000:8000 \
-  --env-file appswatch.env \
-  -v appswatch-data:/data \
+  --env-file opswatch.env \
+  -v opswatch-data:/data \
   --read-only --tmpfs /tmp \
   --cap-drop ALL --security-opt no-new-privileges \
-  ghcr.io/thangaduraiponnusamy/appswatch:latest
+  ghcr.io/thangaduraiponnusamy/opswatch:latest
 
-docker logs appswatch   # a missing setting is listed here
+docker logs opswatch   # a missing setting is listed here
 ```
 
 - `-p 127.0.0.1:8000:8000`: only the HTTPS reverse proxy on the same server can reach the app.
-- Keep a copy of `appswatch.env` in a password manager. Without `DB_PASSWORD` the data cannot be read.
+- Keep a copy of `opswatch.env` in a password manager. Without `DB_PASSWORD` the data cannot be read.
 - Needs an amd64 server (`DB_PASSWORD` is not available on arm64).
 - If Ping monitors fail, add `--cap-add NET_RAW`.
 - For Docker container monitors, add the two socket options from [0. Install](#0-install-without-building).
@@ -425,14 +425,14 @@ docker logs appswatch   # a missing setting is listed here
 Set `DB_PASSWORD` and the whole database is encrypted (SQLCipher, AES-256). Without it the database is plain.
 
 ```bash
-echo "DB_PASSWORD=$(openssl rand -base64 24)" > appswatch.env
-echo "SECRET_KEY=$(openssl rand -base64 32)" >> appswatch.env
-chmod 600 appswatch.env
+echo "DB_PASSWORD=$(openssl rand -base64 24)" > opswatch.env
+echo "SECRET_KEY=$(openssl rand -base64 32)" >> opswatch.env
+chmod 600 opswatch.env
 
-docker run -d --name appswatch -p 8000:8000 \
-  --env-file appswatch.env \
-  -v appswatch-data:/data --restart unless-stopped \
-  ghcr.io/thangaduraiponnusamy/appswatch:latest
+docker run -d --name opswatch -p 8000:8000 \
+  --env-file opswatch.env \
+  -v opswatch-data:/data --restart unless-stopped \
+  ghcr.io/thangaduraiponnusamy/opswatch:latest
 ```
 
 - Use `--env-file` (not `-e`). With `-e` the password shows in shell history.
@@ -445,11 +445,11 @@ docker run -d --name appswatch -p 8000:8000 \
 Change the password (stop the app first):
 
 ```bash
-docker stop appswatch
-docker run --rm -it --env-file appswatch.env -v appswatch-data:/data \
-  ghcr.io/thangaduraiponnusamy/appswatch:latest python -m app.change_db_password
-# then put the new DB_PASSWORD in appswatch.env
-docker rm appswatch   # and run the "docker run" command above again
+docker stop opswatch
+docker run --rm -it --env-file opswatch.env -v opswatch-data:/data \
+  ghcr.io/thangaduraiponnusamy/opswatch:latest python -m app.change_db_password
+# then put the new DB_PASSWORD in opswatch.env
+docker rm opswatch   # and run the "docker run" command above again
 ```
 
 ### Secret key (encrypts SMTP password and webhooks)
@@ -481,7 +481,7 @@ Other tips:
 
 Scrape `http://<host>:8000/api/metrics` (add the bearer token if set).
 
-Metrics: `appswatch_monitor_up`, `appswatch_monitor_latency_ms`, `appswatch_monitor_uptime_24h`, `appswatch_ssl_days_left`.
+Metrics: `opswatch_monitor_up`, `opswatch_monitor_latency_ms`, `opswatch_monitor_uptime_24h`, `opswatch_ssl_days_left`.
 
 ## 11. Backup
 
@@ -489,7 +489,7 @@ Metrics: `appswatch_monitor_up`, `appswatch_monitor_latency_ms`, `appswatch_moni
 - Full database copy:
 
 ```bash
-docker cp appswatch:/data/appswatch.db ./appswatch-backup.db
+docker cp opswatch:/data/opswatch.db ./opswatch-backup.db
 ```
 
 ## 12. API examples
@@ -516,10 +516,10 @@ Check devices in another network (home LAN, office, factory) that the server can
 | 3 | Edit a monitor, set **Run from** to `home` |
 
 ```bash
-docker run -d --name appswatch-probe --restart unless-stopped --network host \
+docker run -d --name opswatch-probe --restart unless-stopped --network host \
   -e SERVER_URL=https://uptime.example.com \
   -e PROBE_TOKEN='<token>' \
-  ghcr.io/thangaduraiponnusamy/appswatch-probe:latest
+  ghcr.io/thangaduraiponnusamy/opswatch-probe:latest
 ```
 
 - Works on amd64 and arm64 (Raspberry Pi 3/4/5 with a 64-bit OS).
@@ -539,7 +539,7 @@ The same two options work on the server container for Docker monitors that run f
 Without Docker (Python 3.12):
 
 ```bash
-git clone https://github.com/thangaduraiponnusamy/AppsWatch.git && cd AppsWatch
+git clone https://github.com/thangaduraiponnusamy/OpsWatch.git && cd OpsWatch
 pip install -r probe/requirements.txt
 SERVER_URL=https://uptime.example.com PROBE_TOKEN='<token>' python -m probe
 ```

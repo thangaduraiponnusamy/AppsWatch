@@ -1,6 +1,6 @@
 {
-  "name": "AppsWatch",
-  "short_name": "AppsWatch",
+  "name": "OpsWatch",
+  "short_name": "OpsWatch",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,7 +1,7 @@
-# AppsWatch Probe: small image without the UI and database
+# OpsWatch Probe: small image without the UI and database
 FROM python:3.12-slim
 
-LABEL org.opencontainers.image.title="AppsWatch Probe"
+LABEL org.opencontainers.image.title="OpsWatch Probe"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

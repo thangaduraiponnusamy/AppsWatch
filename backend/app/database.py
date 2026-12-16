@@ -12,7 +12,7 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 log = logging.getLogger(__name__)
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./appswatch.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./opswatch.db")
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 

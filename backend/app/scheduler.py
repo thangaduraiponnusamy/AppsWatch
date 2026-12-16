@@ -22,7 +22,7 @@ TICK_SEC = 5
 JOBS_EVERY = timedelta(minutes=10)
 EXPIRY_EVERY = timedelta(hours=12)
 PROBE_OFFLINE = timedelta(seconds=90)  # probes sync every 10 s
-PROBE_IMAGE = os.environ.get("PROBE_IMAGE", "ghcr.io/thangaduraiponnusamy/appswatch-probe:latest")
+PROBE_IMAGE = os.environ.get("PROBE_IMAGE", "ghcr.io/thangaduraiponnusamy/opswatch-probe:latest")
 PROBE_IMAGE_EVERY = timedelta(hours=1)
 LATEST_PROBE: dict[str, str | None] = {"build": None}  # commit of the newest probe image; None = unknown
 

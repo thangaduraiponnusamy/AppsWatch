@@ -340,7 +340,7 @@ class VmJob(Base):
     machine_ids: Mapped[list] = mapped_column(JSON, default=list)  # command: run on these
     steps: Mapped[list] = mapped_column(JSON, default=list)  # command: shell lines, stop at first failure
     source_id: Mapped[int | None]  # backup: copy from
-    source: Mapped[str] = mapped_column(String(10), default="paths")  # paths | app (AppsWatch backup)
+    source: Mapped[str] = mapped_column(String(10), default="paths")  # paths | app (OpsWatch backup)
     paths: Mapped[list] = mapped_column(JSON, default=list)
     dest_id: Mapped[int | None]
     dest_dir: Mapped[str] = mapped_column(String(200), default="backups")

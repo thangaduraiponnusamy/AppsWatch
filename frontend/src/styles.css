@@ -1,4 +1,4 @@
-/* AppsWatch design system: light by default, dark via [data-theme="dark"] */
+/* OpsWatch design system: light by default, dark via [data-theme="dark"] */
 :root {
   --bg: #f4f6fb;
   --surface: #ffffff;

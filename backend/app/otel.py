@@ -31,9 +31,9 @@ def _get_tracer():
         return None
     # The exporter reads the endpoint and headers from the standard OTEL_* variables
     provider = TracerProvider(resource=Resource.create(
-        {"service.name": os.environ.get("OTEL_SERVICE_NAME", "appswatch")}))
+        {"service.name": os.environ.get("OTEL_SERVICE_NAME", "opswatch")}))
     provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
-    _tracer = provider.get_tracer("appswatch.checks")
+    _tracer = provider.get_tracer("opswatch.checks")
     return _tracer
 
 

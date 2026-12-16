@@ -10,7 +10,7 @@ import { copyText } from '../../shared/clipboard';
 import { IconComponent } from '../../shared/icon.component';
 import { short } from '../../shared/time';
 
-const IMAGE = 'ghcr.io/thangaduraiponnusamy/appswatch-probe:latest';
+const IMAGE = 'ghcr.io/thangaduraiponnusamy/opswatch-probe:latest';
 
 @Component({
   selector: 'app-settings-locations',
@@ -134,7 +134,7 @@ export class LocationSettingsComponent {
   }
 
   dockerCmd(p: Probe): string {
-    return `docker run -d --name appswatch-probe --restart unless-stopped --network host \\\n` +
+    return `docker run -d --name opswatch-probe --restart unless-stopped --network host \\\n` +
       `  -e SERVER_URL=${location.origin} -e PROBE_TOKEN=${p.token} \\\n  ${IMAGE}`;
   }
 
