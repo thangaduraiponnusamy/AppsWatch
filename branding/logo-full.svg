@@ -15,8 +15,8 @@
     <path d="M11 37h8l5.5-15 7.5 23 7.5-23 5.5 15h4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="52" cy="37" r="4" fill="#fff"/>
   </g>
-  <text x="88" y="54" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" letter-spacing="-1.3">
+  <text x="88" y="54" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" letter-spacing="-1.3" textLength="178" lengthAdjust="spacing">
     <tspan font-weight="700" fill="#000028">Ops</tspan><tspan font-weight="800" fill="url(#t)">Watch</tspan>
   </text>
-  <text x="90" y="76" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="2.6" fill="#5e5e74">YOUR WATCHER</text>
+  <text x="90" y="76" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" textLength="175" lengthAdjust="spacing" fill="#5e5e74">YOUR WATCHER</text>
 </svg>
