@@ -65,7 +65,7 @@ h2 { font-size: 16px; }
 .side-head { display: flex; align-items: center; gap: 8px; padding: 0 12px 18px 16px; }
 .logo { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
 .side-head .wordmark .name { font-size: 18px; }
-.side-head .wordmark .tagline { white-space: nowrap; font-size: 8.5px; letter-spacing: .12em; }
+.side-head .wordmark .tagline { white-space: nowrap; font-size: 8.5px; }
 .collapse-btn {
   flex: none; width: 30px; height: 30px; border-radius: 8px; border: none; background: transparent;
   color: var(--muted); display: grid; place-items: center; cursor: pointer;
@@ -1286,6 +1286,10 @@ main table:not(.keep) td::before {
   font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em; font-size: 10.5px; font-weight: 600;
 }
 th { color: var(--muted); background: var(--surface-2); }
+
+/* tagline: letters spread over exactly the width of the name above it */
+.wordmark .tagline { display: flex; justify-content: space-between; letter-spacing: 0; white-space: nowrap; }
+.wordmark .tagline .tg { width: .55em; }
 
 /* sidebar */
 .side { background: var(--side); }

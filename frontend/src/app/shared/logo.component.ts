@@ -22,7 +22,11 @@ let nextId = 0;
     @if (wordmark()) {
       <span class="wordmark">
         <span class="name"><span class="apps">Ops</span><span class="watch">Watch</span></span>
-        @if (tagline()) { <span class="tagline">Your watcher</span> }
+        @if (tagline()) {
+          <span class="tagline" aria-label="Your watcher">
+            @for (c of letters; track $index) { <span aria-hidden="true" [class.tg]="c === ' '">{{ c === ' ' ? '' : c }}</span> }
+          </span>
+        }
       </span>
     }
   `,
@@ -32,6 +36,8 @@ export class LogoComponent {
   size = input(40);
   wordmark = input(true);
   tagline = input(true);
+  // One span per letter, so the tagline can be spread over the exact width of the name
+  readonly letters = Array.from('Your watcher');
   // Unique gradient id so several logos can render on one page
   readonly gid = `aw-grad-${nextId++}`;
 }
